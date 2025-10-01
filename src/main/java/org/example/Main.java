@@ -13,8 +13,7 @@ public class Main {
 
         // Handler für verschiedene Pfade registrieren
         server.createContext("/api/auth", new AuthController());
-       /* server.createContext("/hello", new HelloHandler());
-        server.createContext("/api/user", new UserHandler());*/
+       //server.createContext("/api/user", new UserHandler());
 
         // Executor setzen (null = Standard-Executor)
         server.setExecutor(null);

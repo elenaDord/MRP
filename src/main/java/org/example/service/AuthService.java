@@ -1,73 +1,49 @@
 package org.example.service;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
-import com.sun.net.httpserver.HttpExchange;
+import org.example.exception.InvalidCredentialsException;
+import org.example.exception.InvalidInputException;
 import org.example.models.dto.request.LoginRequest;
 import org.example.models.dto.request.RegistrationRequest;
 import org.example.models.dto.response.LoginResponse;
 import org.example.models.dto.response.RegistrationResponse;
-import org.example.utils.JsonHelper;
+import org.example.repository.MockUserRepository;
 
-import java.io.IOException;
-import java.sql.SQLException;
 import java.util.UUID;
 
 public class AuthService {
 
-    public static void register(HttpExchange exchange) throws IOException, SQLException {
-        // DTO aus Request parsen
-        RegistrationRequest request = JsonHelper.parseRequest(exchange, RegistrationRequest.class);
+    private MockUserRepository userRepository = new MockUserRepository();
 
-        // Validation mit DTO
+    public RegistrationResponse register(RegistrationRequest request) {
         if (!request.isValid()) {
-            JsonHelper.sendError(exchange, 400, "Invalid username or password. Username must be 3-50 characters, password at least 6 characters");
-            return;
+            throw new InvalidInputException("Invalid username or password. Username must be 3-50 characters, password at least 6 characters");
         }
 
-        // Business Logic
+        if (userRepository.userExists(request.getUsername())) {
+            throw new InvalidInputException("User already exists");
+        }
+
         String passwordHash = BCrypt.withDefaults().hashToString(12, request.getPassword().toCharArray());
-        String userId = "0189e8c6-6b1b-7def-b95b-6f2b8cdffd5a"; // Hier würden Sie normalerweise in DB speichern
 
-        // Response DTO erstellen
-        RegistrationResponse response = new RegistrationResponse(
-                userId,
-                request.getUsername(),
-                "User registered successfully"
-        );
+        // normal: userRepository.save(...)
+        String userId = UUID.randomUUID().toString();
 
-        JsonHelper.sendResponse(exchange, 201, response);
+        return new RegistrationResponse(userId, request.getUsername(), "User registered successfully");
     }
 
-    public static void login(HttpExchange exchange) throws IOException, SQLException {
-        // DTO aus Request parsen
-        LoginRequest request = JsonHelper.parseRequest(exchange, LoginRequest.class);
-
-        // Validation
+    public LoginResponse login(LoginRequest request) {
         if (!request.isValid()) {
-            JsonHelper.sendError(exchange, 400, "Username and password are required");
-            return;
+            throw new InvalidInputException("Username and password are required");
         }
 
-        // Mock Authentication (hier würden Sie gegen DB prüfen)
-        String mockUserName = "user123";
-        String mockPassword = "password123";
-
-        if (!mockUserName.equals(request.getUsername()) || !mockPassword.equals(request.getPassword())) {
-            JsonHelper.sendError(exchange, 401, "Invalid credentials");
-            return;
+        if (!userRepository.validateCredentials(request.getUsername(), request.getPassword())) {
+            throw new InvalidCredentialsException("Invalid credentials");
         }
 
-        // Token generieren
         String token = UUID.randomUUID().toString();
-        // TODO: Token in DB speichern
+        //Repository.saveToken()
 
-        // Response DTO erstellen
-        LoginResponse response = new LoginResponse(
-                token,
-                "Login successful",
-                "0189e8c6-6b1b-7def-b95b-6f2b8cdffd5a"
-        );
-
-        JsonHelper.sendResponse(exchange, 200, response);
+        return new LoginResponse(token, "Login successful", userRepository.getUserId());
     }
 }
