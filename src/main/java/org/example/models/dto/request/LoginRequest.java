@@ -19,9 +19,4 @@ public class LoginRequest {
     public String getPassword() { return password; }
     public void setPassword(String password) { this.password = password; }
 
-    // Validation
-    public boolean isValid() {
-        return username != null && !username.trim().isEmpty() &&
-                password != null && !password.trim().isEmpty();
-    }
 }

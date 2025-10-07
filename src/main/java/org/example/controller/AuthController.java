@@ -12,6 +12,7 @@ import org.example.service.AuthService;
 import org.example.utils.JsonHelper;
 
 import java.io.IOException;
+import java.sql.SQLException;
 
 public class AuthController implements HttpHandler {
 
@@ -40,13 +41,13 @@ public class AuthController implements HttpHandler {
         }
     }
 
-    private void handleRegister(HttpExchange exchange) throws IOException {
+    private void handleRegister(HttpExchange exchange) throws IOException, SQLException  {
         RegistrationRequest request = JsonHelper.parseRequest(exchange, RegistrationRequest.class);
         RegistrationResponse response = authService.register(request);
         JsonHelper.sendResponse(exchange, 201, response);
     }
 
-    private void handleLogin(HttpExchange exchange) throws IOException {
+    private void handleLogin(HttpExchange exchange) throws IOException, SQLException {
         LoginRequest request = JsonHelper.parseRequest(exchange, LoginRequest.class);
         LoginResponse response = authService.login(request);
         JsonHelper.sendResponse(exchange, 200, response);

@@ -1,19 +1,19 @@
 package org.example.models.dto.response;
 
+import java.util.UUID;
+
 public class LoginResponse {
     private String token;
     private String message;
-    private String userId;
+    private UUID userId;
 
-    // Konstruktoren
-    public LoginResponse() {}
 
     public LoginResponse(String token, String message) {
         this.token = token;
         this.message = message;
     }
 
-    public LoginResponse(String token, String message, String userId) {
+    public LoginResponse(String token, String message, UUID userId) {
         this.token = token;
         this.message = message;
         this.userId = userId;
@@ -21,11 +21,8 @@ public class LoginResponse {
 
     // Getters und Setters
     public String getToken() { return token; }
-    public void setToken(String token) { this.token = token; }
 
     public String getMessage() { return message; }
-    public void setMessage(String message) { this.message = message; }
 
-    public String getUserId() { return userId; }
-    public void setUserId(String userId) { this.userId = userId; }
+    public UUID getUserId() { return userId; }
 }

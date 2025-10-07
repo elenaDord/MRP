@@ -7,43 +7,71 @@ import org.example.models.dto.request.LoginRequest;
 import org.example.models.dto.request.RegistrationRequest;
 import org.example.models.dto.response.LoginResponse;
 import org.example.models.dto.response.RegistrationResponse;
-import org.example.repository.MockUserRepository;
+import org.example.utils.UUIDGenerator;
+import org.example.dataAccess.UserAuthRepository;
 
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.UUID;
 
 public class AuthService {
 
-    private MockUserRepository userRepository = new MockUserRepository();
+    private final UserAuthRepository userRepo = new UserAuthRepository();
 
-    public RegistrationResponse register(RegistrationRequest request) {
-        if (!request.isValid()) {
-            throw new InvalidInputException("Invalid username or password. Username must be 3-50 characters, password at least 6 characters");
+    public RegistrationResponse register(RegistrationRequest request) throws SQLException {
+
+        //Input Vaidation
+        if(request.getUsername() == null || request.getUsername().trim().isEmpty() ||
+                request.getPassword() == null || request.getPassword().trim().isEmpty()) {
+            throw new InvalidInputException("Username and password are required");
         }
 
-        if (userRepository.userExists(request.getUsername())) {
+        if(request.getUsername().length() <= 5 || request.getUsername().length() >= 50||
+                request.getPassword().length() <= 6) {
+            throw new InvalidInputException("Username must be 3-50 characters, password at least 6 characters");
+        }
+
+        if (userRepo.userExists(request.getUsername())) {
             throw new InvalidInputException("User already exists");
         }
 
         String passwordHash = BCrypt.withDefaults().hashToString(12, request.getPassword().toCharArray());
 
-        // normal: userRepository.save(...)
-        String userId = UUID.randomUUID().toString();
+        UUID userId = userRepo.saveUser(request.getUsername(), passwordHash);
 
         return new RegistrationResponse(userId, request.getUsername(), "User registered successfully");
     }
 
-    public LoginResponse login(LoginRequest request) {
-        if (!request.isValid()) {
+    public LoginResponse login(LoginRequest request) throws SQLException {
+        // Input validation
+        if(request.getUsername() == null || request.getUsername().trim().isEmpty() ||
+                request.getPassword() == null || request.getPassword().trim().isEmpty()) {
             throw new InvalidInputException("Username and password are required");
         }
 
-        if (!userRepository.validateCredentials(request.getUsername(), request.getPassword())) {
+        ResultSet userData = userRepo.findUserByUsername(request.getUsername());
+
+        //check if user already exists
+        if (!userData.next()) {
+            throw new InvalidCredentialsException("User does not exist");
+        }
+
+        UUID userId = UUID.fromString(userData.getString("id"));
+        String passwordHash = userData.getString("password_hash");
+
+
+        // Verify password
+        BCrypt.Result result = BCrypt.verifyer().verify(request.getPassword().toCharArray(), passwordHash);
+        if (!result.verified) {
             throw new InvalidCredentialsException("Invalid credentials");
         }
 
-        String token = UUID.randomUUID().toString();
-        //Repository.saveToken()
+        // Generate token
+        String token = request.getUsername() + "-" + UUIDGenerator.generateUUIDv7().toString();
 
-        return new LoginResponse(token, "Login successful", userRepository.getUserId());
+        // Store token
+        userRepo.saveAuthToken(token, userId);
+
+        return new LoginResponse(token, "Login successful", userId);
     }
 }
