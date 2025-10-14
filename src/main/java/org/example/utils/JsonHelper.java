@@ -3,6 +3,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.sun.net.httpserver.HttpExchange;
 
+/*
+HttpExchange kann:
+-den Request-Body lesen (getRequestBody())
+-Header setzen (getResponseHeaders())
+-HTTP-Status senden (sendResponseHeaders(...))
+-Antwort-Body schreiben (getResponseBody()) */
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -13,23 +20,28 @@ import java.util.Map;
 public class JsonHelper {
     private static final ObjectMapper mapper = new ObjectMapper();
 
+    /* ObjectMapper` ist die zentrale Klasse von Jackson.
+       Sie kann:
+         - JSON-Text in Java-Objekte einlesen (`readValue`)
+         - Java-Objekte in JSON umwandeln (`writeValueAsString`)
+         - `SerializationFeature` erlaubt es, das Verhalten der Serialisierung (also JSON-Erstellung) zu konfigurieren.*/
+
+
     static {
-        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false);
+        mapper.configure(SerializationFeature.FAIL_ON_EMPTY_BEANS, false); /*Damit Jackson ein leeres Objekt (ohne Felder) mit {} ausgibt, statt einen Fehler.*/
     }
 
-    // Parse JSON from request body
+
+    // Parse JSON from request body and return Java-Object with those values
+    //Generic erlaubt, dass diese Methode für beliebige Typen funktioniert (User, Media, etc
     public static <T> T parseRequest(HttpExchange exchange, Class<T> clazz) throws IOException {
         InputStream is = exchange.getRequestBody();
         return mapper.readValue(is, clazz);
     }
 
-    // Parse JSON from string
-    public static <T> T parseJson(String json, Class<T> clazz) throws IOException {
-        return mapper.readValue(json, clazz);
-    }
 
     // Convert object to JSON string
-    public static String toJson(Object object) {
+    public static String toJson(Object object) { //object kann alles sein: Map, User, etc
         try {
             return mapper.writeValueAsString(object);
         } catch (Exception e) {
@@ -41,12 +53,12 @@ public class JsonHelper {
     // Send JSON response
     public static void sendResponse(HttpExchange exchange, int statusCode, Object response) throws IOException {
         String jsonResponse = toJson(response);
-        byte[] responseBytes = jsonResponse.getBytes(StandardCharsets.UTF_8);
+        byte[] responseBytes = jsonResponse.getBytes(StandardCharsets.UTF_8); //Text in Bytes konvertiert (UTF-8), da HTTP über Bytes arbeitet
 
-        exchange.getResponseHeaders().set("Content-Type", "application/json");
-        exchange.sendResponseHeaders(statusCode, responseBytes.length);
+        exchange.getResponseHeaders().set("Content-Type", "application/json"); //HTTP-Header setzen
+        exchange.sendResponseHeaders(statusCode, responseBytes.length); //Status-Code & Länge senden
 
-        try (OutputStream os = exchange.getResponseBody()) {
+        try (OutputStream os = exchange.getResponseBody()) { //Body
             os.write(responseBytes);
         }
     }
@@ -65,7 +77,13 @@ public class JsonHelper {
         sendResponse(exchange, 200, success);
     }
 
-    // Parse query parameters from URL
+    /*
+    // Parse JSON from string
+    public static <T> T parseJson(String json, Class<T> clazz) throws IOException {
+        return mapper.readValue(json, clazz);
+    }*/
+
+    /*// Parse query parameters from URL
     public static Map<String, String> parseQueryParams(String query) {
         Map<String, String> params = new HashMap<>();
         if (query != null && !query.isEmpty()) {
@@ -88,7 +106,9 @@ public class JsonHelper {
             path = path.substring(1);
         }
         return path.split("/");
+}*/
 }
-}
+
+/*Ein HttpExchange-Objekt repräsentiert eine einzelne HTTP-Anfrage und -Antwort, also genau eine Client-Server-Kommunikation.*/
 
 

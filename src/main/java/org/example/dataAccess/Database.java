@@ -1,14 +1,12 @@
 package org.example.dataAccess;
 
-import org.example.utils.UUIDGenerator;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 public class Database {
-    private static Database instance; // static instance
+    private static Database instance; // static instance, Dadurch teilen sich alle Teile der Anwendung dieselbe DB-Verbindung
     private Connection connection;
 
     private final String URL = "jdbc:postgresql://localhost:5433/mrp_db";
@@ -21,7 +19,7 @@ public class Database {
     }
 
     // Static method to get the singleton instance
-    public static synchronized Database getInstance() {
+    public static synchronized Database getInstance() { //synchronized stellt sicher, dass sie auch thread-sicher ist
         if (instance == null) {
             instance = new Database();
         }
@@ -120,27 +118,26 @@ public class Database {
     // Helper method to create a PreparedStatement with parameters safely set
     // This prevents SQL injection by using parameterized queries instead of string concatenation
     private PreparedStatement prepareStatement(String sql, Object... params) throws SQLException {
-        PreparedStatement stmt = getConnection().prepareStatement(sql);
-        setParameters(stmt, params);
+        PreparedStatement stmt = getConnection().prepareStatement(sql); //← Methode aus der Connection-Klasse (java.sql),  Erstellt ein PreparedStatement mit Platzhaltern (?) im SQL-String
+        setParameters(stmt, params); //Füllt die Platzhalter mit Werten
         return stmt;
     }
 
     // Safely binds parameter values to the PreparedStatement placeholders (?)
-// Safely binds parameter values to the PreparedStatement placeholders (?)
     private void setParameters(PreparedStatement stmt, Object... params) throws SQLException {
         for (int i = 0; i < params.length; i++) {
-            stmt.setObject(i + 1, params[i]); // DB kümmert sich selbst um Typen (inkl. UUID)
+            stmt.setObject(i + 1, params[i]); // Wichtig: JDBC-Indizes beginnen bei 1!
         }
     }
 
 
-    // Transaction support - begins a new transaction by disabling auto-commit
+    /*// Transaction support - begins a new transaction by disabling auto-commit
     // Use this when you need multiple operations to succeed or fail as a unit
     public void beginTransaction() throws SQLException {
         getConnection().setAutoCommit(false);
-    }
+    }*/
 
-    // Commits the current transaction, making all changes permanent
+    /*// Commits the current transaction, making all changes permanent
     // Re-enables auto-commit for future non-transactional operations
     public void commit() throws SQLException {
         getConnection().commit();
@@ -152,7 +149,7 @@ public class Database {
     public void rollback() throws SQLException {
         getConnection().rollback();
         getConnection().setAutoCommit(true);
-    }
+    }*/
 
     /*// Helper method to get UUID from ResultSet by column name
     // Safely converts string representation back to UUID object, handling nulls

@@ -14,7 +14,7 @@ public class RegistrationResponse {
         this.message = message;
     }
 
-    // Getters und Setters
+    // Getters
     public UUID getId() { return id; }
 
     public String getUsername() { return username; }

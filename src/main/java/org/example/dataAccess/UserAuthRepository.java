@@ -28,10 +28,15 @@ public class UserAuthRepository implements DataBaseInstace {
     public void saveAuthToken(String token, UUID userId) throws SQLException {
         System.out.println("Running query 3");
         db.update(
-                "INSERT INTO auth_token (token, user_id, expires_at) VALUES (?, ?, now() + interval '7 days')",
-                token, userId
+                "INSERT INTO auth_token (token, user_id, expires_at) " +
+                        "VALUES (?, ?, now() + interval '7 days') " +
+                        "ON CONFLICT (user_id) DO UPDATE SET " +
+                        "token = (?), " +
+                        "expires_at = now() + interval '7 days'",
+                token, userId, token
         );
-    }//Fehrlerüberprüfung
+    }
+
 
     // Speichert einen neuen User bei der Registrierung und gibt die UUID zurück
     public UUID saveUser(String username, String passwordHash) throws SQLException {

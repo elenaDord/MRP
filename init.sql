@@ -69,11 +69,9 @@ CREATE TABLE media_entry (
 -- AuthToken Table
 -- ================================
 CREATE TABLE auth_token (
-                            id BIGSERIAL PRIMARY KEY,
-                            user_id UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
-                            token VARCHAR(255) NOT NULL UNIQUE,
-                            expires_at TIMESTAMP NOT NULL,
-                            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+                            user_id UUID PRIMARY KEY,                     -- jeder User hat genau ein Token
+                            token TEXT NOT NULL,                          -- das tatsächliche Auth-Token
+                            expires_at TIMESTAMPTZ NOT NULL               -- Ablaufdatum des Tokens
 );
 
 -- ================================
