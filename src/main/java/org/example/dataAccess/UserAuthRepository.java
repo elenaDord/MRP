@@ -48,5 +48,20 @@ public class UserAuthRepository implements DataBaseInstace {
                 username, passwordHash
         );
     }
+
+    public UUID validateUser(UUID token) throws SQLException {
+        System.out.println("Running query validateUser()");
+
+        ResultSet rs = db.query(
+                "SELECT user_id FROM auth_token WHERE token = ? AND expires_at > NOW()",
+                token
+        );
+
+        if (rs.next()) {
+            return rs.getObject("user_id", UUID.class); // ✅ direkt als UUID holen
+        }
+        return null;
+    }
+
 }
 

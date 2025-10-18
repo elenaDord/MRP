@@ -67,11 +67,24 @@ public class AuthService {
         }
 
         // Generate token
-        String token = request.getUsername() + "-" + UUIDGenerator.generateUUIDv7().toString();
+        UUID token = UUIDGenerator.generateUUIDv7();
 
         // Store token
         userRepo.saveAuthToken(token, userId);
 
         return new LoginResponse(token, "Login successful", userId);
     }
+
+    public UUID validateToken(String authHeader) throws SQLException {
+        if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+        return null; }
+
+    String tokenString = authHeader.substring("Bearer ".length()).trim(); UUID token;
+
+        try { token = UUID.fromString(tokenString); }
+        catch (IllegalArgumentException e) {
+        return null; }
+
+        return userRepo.validateUser(token); }
+
 }

@@ -1,44 +1,63 @@
 -- ================================
--- Database Initialization Script
+--  CLEAN & RERUN-SAFE INITIALIZER
 -- ================================
 
--- Drop existing tables if re-running init
+-- Reihenfolge beachten (erst Tabellen, dann ENUM-Typen)
 DROP TABLE IF EXISTS auth_token CASCADE;
-DROP TABLE IF EXISTS media_entry CASCADE;
+DROP TABLE IF EXISTS media_entry_genres CASCADE;
+DROP TABLE IF EXISTS media_entries CASCADE;
 DROP TABLE IF EXISTS app_user CASCADE;
-DROP TABLE IF EXISTS genre CASCADE;
-DROP TABLE IF EXISTS media_type CASCADE;
 
--- ================================
--- ENUM Tables
--- ================================
-CREATE TABLE genre (
-                       id SERIAL PRIMARY KEY,
-                       name VARCHAR(50) NOT NULL UNIQUE
+DROP TYPE IF EXISTS genre CASCADE;
+DROP TYPE IF EXISTS media_type CASCADE;
+
+-- ==============================================
+--  ENUM: Genre & MediaType
+-- ==============================================
+CREATE TYPE genre AS ENUM (
+    'ACTION',
+    'ADVENTURE',
+    'COMEDY',
+    'DRAMA',
+    'FANTASY',
+    'THRILLER',
+    'SCI_FI',
+    'HORROR',
+    'ROMANCE',
+    'DOCUMENTARY',
+    'ANIMATION'
 );
 
-INSERT INTO genre (name) VALUES
-                             ('ACTION'),
-                             ('ADVENTURE'),
-                             ('COMEDY'),
-                             ('DRAMA'),
-                             ('FANTASY'),
-                             ('THRILLER'),
-                             ('SCI_FI'),
-                             ('HORROR'),
-                             ('ROMANCE'),
-                             ('DOCUMENTARY'),
-                             ('ANIMATION');
-
-CREATE TABLE media_type (
-                            id SERIAL PRIMARY KEY,
-                            name VARCHAR(50) NOT NULL UNIQUE
+CREATE TYPE media_type AS ENUM (
+    'MOVIE',
+    'SERIES',
+    'GAME',
+    'BOOK',
+    'MUSIC'
 );
 
-INSERT INTO media_type (name) VALUES
-                                  ('MOVIE'),
-                                  ('SERIES'),
-                                  ('GAME');
+-- ==============================================
+--  Haupttabelle: media_entries
+-- ==============================================
+CREATE TABLE media_entries (
+                               media_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                               title VARCHAR(255) NOT NULL,
+                               description TEXT,
+                               media_type media_type NOT NULL,
+                               release_date TIMESTAMP,
+                               age_restriction INT,
+                               created_by UUID NOT NULL,
+                               creation_date TIMESTAMP DEFAULT now()
+);
+
+-- ==============================================
+--  Zwischentabelle für N:M-Beziehung
+-- ==============================================
+CREATE TABLE media_entry_genres (
+                                    media_id UUID REFERENCES media_entries(media_id) ON DELETE CASCADE,
+                                    genre genre NOT NULL,
+                                    PRIMARY KEY (media_id, genre)
+);
 
 -- ================================
 -- User Table
@@ -52,26 +71,12 @@ CREATE TABLE app_user (
 );
 
 -- ================================
--- MediaEntry Table
--- ================================
-CREATE TABLE media_entry (
-                             id BIGSERIAL PRIMARY KEY,
-                             title VARCHAR(255) NOT NULL,
-                             description TEXT,
-                             release_date DATE,
-                             genre_id INT REFERENCES genre(id) ON DELETE SET NULL,
-                             media_type_id INT REFERENCES media_type(id) ON DELETE SET NULL,
-                             created_by UUID REFERENCES app_user(id) ON DELETE CASCADE,
-                             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
-
--- ================================
 -- AuthToken Table
 -- ================================
 CREATE TABLE auth_token (
-                            user_id UUID PRIMARY KEY,                     -- jeder User hat genau ein Token
-                            token TEXT NOT NULL,                          -- das tatsächliche Auth-Token
-                            expires_at TIMESTAMPTZ NOT NULL               -- Ablaufdatum des Tokens
+                            user_id UUID REFERENCES app_user(id) PRIMARY KEY,
+                            token UUID,
+                            expires_at TIMESTAMPTZ NOT NULL
 );
 
 -- ================================
@@ -79,6 +84,6 @@ CREATE TABLE auth_token (
 -- ================================
 INSERT INTO app_user (username, password_hash)
 VALUES
-    ('testuser1', '$2a$12$KIXxPfAQKPbPbpPPpPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'), -- password: test123
-    ('testuser2', '$2a$12$KIXxPfAQKPbPbpPPpPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'), -- password: test123
-    ('admin',     '$2a$12$KIXxPfAQKPbPbpPPpPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0');  -- password: test123
+    ('testuser1', '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'),
+    ('testuser2', '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'),
+    ('admin',     '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0');

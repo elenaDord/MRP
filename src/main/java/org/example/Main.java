@@ -2,6 +2,7 @@ package org.example;
 
 import com.sun.net.httpserver.HttpServer;
 import org.example.controller.AuthController;
+import org.example.controller.MediaController;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -13,6 +14,7 @@ public class Main {
 
         // Handler für verschiedene Pfade registrieren
         server.createContext("/api/auth", new AuthController());
+        server.createContext("/api/media", new MediaController());
        //server.createContext("/api/user", new UserHandler());
 
         // Executor setzen (null = Standard-Executor)
