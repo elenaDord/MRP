@@ -13,16 +13,16 @@ public class MediaService {
 
     private MediaRepository mediaRepository = new MediaRepository();
 
-    public UUID createNewMediaEntry(MediaRequest request, UUID userId) throws SQLException, SQLException {
+    public UUID createNewMediaEntry(MediaRequest request, UUID userId) throws SQLException {
         validateCreateRequest(request);
 
         // Neues MediaEntry zusammenbauen
         MediaEntry entry = new MediaEntry(
-                UUID.randomUUID(),
+                UUID.randomUUID(),//Falsch Datenbank erstellt UUID selbst
                 request.getTitle(),
                 request.getMediaType(),
                 request.getDescription(),
-                request.getReleaseDate(),
+                request.getReleaseYear(),
                 request.getAgeRestriction(),
                 request.getGenres(),
                 userId
@@ -59,7 +59,7 @@ public class MediaService {
         if (request.getTitle() != null) existing.setTitle(request.getTitle());
         if (request.getDescription() != null) existing.setDescription(request.getDescription());
         if (request.getMediaType() != null) existing.setMediaType(request.getMediaType());
-        if (request.getReleaseDate() != null) existing.setReleaseDate(request.getReleaseDate());
+        if (request.getReleaseYear() != null) existing.setReleaseYear(request.getReleaseYear());
         if (request.getAgeRestriction() != null) existing.setAgeRestriction(request.getAgeRestriction());
 
 

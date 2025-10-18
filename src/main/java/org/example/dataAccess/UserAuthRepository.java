@@ -25,7 +25,7 @@ public class UserAuthRepository implements DataBaseInstace {
     }
 
     // Speichert das Auth-Token für einen Benutzer
-    public void saveAuthToken(String token, UUID userId) throws SQLException {
+    public void saveAuthToken(UUID token, UUID userId) throws SQLException {
         System.out.println("Running query 3");
         db.update(
                 "INSERT INTO auth_token (token, user_id, expires_at) " +

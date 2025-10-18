@@ -18,17 +18,18 @@ public class MediaRepository implements DataBaseInstace {
 
     public UUID insert(MediaEntry entry) throws SQLException {
         String sql = """
-            INSERT INTO media_entries
-                (title, description, media_type, release_date, age_restriction, created_by, creation_date)
-            VALUES (?, ?, ?, ?, ?, ?, ?)
-            RETURNING media_id
-            """;
+                INSERT INTO media_entries
+                        (title, description, media_type, release_year, age_restriction, created_by, creation_date)
+                VALUES (?, ?, CAST(? AS media_type), ?, ?, ?, ?)
+                RETURNING id
+                """;
+
 
         UUID mediaId = db.insertReturningId(sql,
                 entry.getTitle(),
                 entry.getDescription(),
                 entry.getMediaType() != null ? entry.getMediaType().name() : null,
-                entry.getReleaseDate(),
+                entry.getReleaseYear(),
                 entry.getAgeRestriction(),
                 entry.getCreatedBy(),
                 entry.getCreationDate()
@@ -45,7 +46,7 @@ public class MediaRepository implements DataBaseInstace {
      //Findet alle MediaEntries des Users (inkl. Genres).
     public List<MediaEntry> findAllByUser(UUID userId) throws SQLException {
         String sql = """
-            SELECT media_id, title, description, media_type, release_date,
+            SELECT id, title, description, media_type, release_year,
                    age_restriction, created_by, creation_date
             FROM media_entries
             WHERE created_by = ?
@@ -69,10 +70,10 @@ public class MediaRepository implements DataBaseInstace {
      // Findet eine MediaEntry anhand der mediaId; gibt null wenn nicht gefunden.
     public MediaEntry findById(UUID mediaId) throws SQLException {
         String sql = """
-            SELECT media_id, title, description, media_type, release_date,
+            SELECT id, title, description, media_type, release_year,
                    age_restriction, created_by, creation_date
             FROM media_entries
-            WHERE media_id = ?
+            WHERE id = ?
             """;
 
         try (ResultSet rs = db.query(sql, mediaId)) {
@@ -91,15 +92,16 @@ public class MediaRepository implements DataBaseInstace {
     public void updateEntry(MediaEntry entry, List<Genre> genresList) throws SQLException {
         String sql = """
             UPDATE media_entries
-            SET title = ?, description = ?, media_type = ?, release_date = ?, age_restriction = ?
-            WHERE media_id = ? AND created_by = ?
+            SET title = ?, description = ?, media_type = CAST(? AS media_type), release_year = ?, age_restriction = ?
+            WHERE id = ? AND created_by = ?
             """;
+
 
         int affected = db.update(sql,
                 entry.getTitle(),
                 entry.getDescription(),
                 entry.getMediaType() != null ? entry.getMediaType().name() : null,
-                entry.getReleaseDate(),
+                entry.getReleaseYear(),
                 entry.getAgeRestriction(),
                 entry.getMediaID(),
                 entry.getCreatedBy()
@@ -120,7 +122,7 @@ public class MediaRepository implements DataBaseInstace {
         db.update(delGenres, mediaId);
 
         // Haupttabelle löschen
-        String delMain = "DELETE FROM media_entries WHERE media_id = ?";
+        String delMain = "DELETE FROM media_entries WHERE id = ?";
         db.update(delMain, mediaId);
     }
 
@@ -130,25 +132,23 @@ public class MediaRepository implements DataBaseInstace {
 
     // Mappt aktuelle ResultSet-Zeile zu einem MediaEntry-Objekt (ohne Genres).
     private MediaEntry mapResultSetToMediaEntry(ResultSet rs) throws SQLException {
-        MediaEntry media = new MediaEntry();
+        MediaEntry media = new MediaEntry();;
 
-        media.setMediaID(UUID.fromString(rs.getString("media_id")));
+        media.setMediaID(UUID.fromString(rs.getString("id")));
         media.setTitle(rs.getString("title"));
         media.setDescription(rs.getString("description"));
 
         String mediaTypeStr = rs.getString("media_type");
         media.setMediaType(MediaType.valueOf(mediaTypeStr));
 
-        Timestamp releaseTs = rs.getTimestamp("release_date");
-        media.setReleaseDate(releaseTs.toLocalDateTime());
+        Integer year = (Integer) rs.getObject("release_year");  // erlaubt NULL
+        media.setReleaseYear(year);
 
         media.setAgeRestriction(rs.getInt("age_restriction"));
 
         String createdByStr = rs.getString("created_by");
         media.setCreatedBy(UUID.fromString(createdByStr));
 
-        Timestamp creationTs = rs.getTimestamp("creation_date");
-        media.setCreationDate(creationTs.toLocalDateTime());
 
         return media;
     }
@@ -170,16 +170,15 @@ public class MediaRepository implements DataBaseInstace {
     // Wenn genresList leer ist, werden danach keine Genres existieren
 
     private void replaceGenresForMedia(UUID mediaId, List<Genre> genresList) throws SQLException {
-        // Löschen
         String deleteSql = "DELETE FROM media_entry_genres WHERE media_id = ?";
         db.update(deleteSql, mediaId);
 
-        // Einfügen (wenn Liste nicht leer)
         if (genresList != null && !genresList.isEmpty()) {
-            String insertSql = "INSERT INTO media_entry_genres (media_id, genre) VALUES (?, ?)";
+            String insertSql = "INSERT INTO media_entry_genres (media_id, genre) VALUES (?, CAST(? AS genre))";
             for (Genre g : genresList) {
                 db.update(insertSql, mediaId, g.name());
             }
         }
     }
+
 }

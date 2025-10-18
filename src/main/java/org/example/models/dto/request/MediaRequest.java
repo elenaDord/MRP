@@ -15,12 +15,12 @@ public class MediaRequest {
     private Integer ageRestriction;      // nullable für Patch
     private UUID createdBy;              // kann beim Create benutzt werden; beim Update nutzen wir userId aus Token
     private LocalDateTime createdDate;
-    private LocalDateTime releaseDate;
+    private Integer releaseYear;
     private List<Genre> genres;          // nullable => nur ändern, wenn nicht null
 
     public MediaRequest() {}
 
-    public MediaRequest(List<Genre> genres, UUID createdBy, Integer ageRestriction, MediaType mediaType, String description, String title, LocalDateTime createdDate, LocalDateTime releaseDate, UUID mediaId) {
+    public MediaRequest(List<Genre> genres, UUID createdBy, Integer ageRestriction, MediaType mediaType, String description, String title, LocalDateTime createdDate, Integer releaseYear, UUID mediaId) {
         this.genres = genres;
         this.createdBy = createdBy;
         this.ageRestriction = ageRestriction;
@@ -28,7 +28,7 @@ public class MediaRequest {
         this.description = description;
         this.title = title;
         this.createdDate = createdDate;
-        this.releaseDate = releaseDate;
+        this.releaseYear = releaseYear;
         this.mediaId = mediaId;
     }
 
@@ -41,7 +41,7 @@ public class MediaRequest {
     public void setAgeRestriction(Integer ageRestriction) { this.ageRestriction = ageRestriction; }
     public void setCreatedBy(UUID createdBy) { this.createdBy = createdBy; }
     public void setGenres(List<Genre> genres) { this.genres = genres; }
-    public void setReleaseDate(LocalDateTime releaseDate) { this.releaseDate = releaseDate; }
+    public void setReleaseYear(Integer releaseYear) { this.releaseYear = releaseYear; }
 
     // --- getters ---
     public UUID getMediaId() { return mediaId; }
@@ -52,5 +52,5 @@ public class MediaRequest {
     public Integer getAgeRestriction() { return ageRestriction; }
     public UUID getCreatedBy() { return createdBy; }
     public List<Genre> getGenres() { return genres; }
-    public LocalDateTime getReleaseDate() { return releaseDate; }
+    public Integer getReleaseYear() { return releaseYear; }
 }

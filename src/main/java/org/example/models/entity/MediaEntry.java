@@ -13,7 +13,7 @@ public class MediaEntry {
     private String title;
     private MediaType mediaType;
     private String description;
-    private LocalDateTime releaseDate;
+    private Integer releaseYear;
     private List<Genre> genres = new ArrayList<>();
     private int ageRestriction;
     private UUID createdBy;
@@ -23,12 +23,12 @@ public class MediaEntry {
     public MediaEntry() {
     }
 
-    public MediaEntry(UUID mediaID, String title, MediaType mediaType, String description, LocalDateTime releaseDate, int ageRestriction, List<Genre> genres, UUID createdBy) {
+    public MediaEntry(UUID mediaID, String title, MediaType mediaType, String description, Integer releaseYear, int ageRestriction, List<Genre> genres, UUID createdBy) {
         this.mediaID = mediaID;
         this.title = title;
         this.mediaType = mediaType;
         this.description = description;
-        this.releaseDate = releaseDate;
+        this.releaseYear = releaseYear;
         this.ageRestriction = ageRestriction;
         this.genres = genres;
         this.createdBy = createdBy;
@@ -51,8 +51,8 @@ public class MediaEntry {
         return description;
     }
 
-    public LocalDateTime getReleaseDate() {
-        return releaseDate;
+    public Integer getReleaseYear() {
+        return releaseYear;
     }
 
     public List<Genre> getGenres() {
@@ -83,8 +83,8 @@ public class MediaEntry {
         this.mediaType = mediaType;
     }
 
-    public void setReleaseDate(LocalDateTime releaseDate) {
-        this.releaseDate = releaseDate;
+    public void setReleaseYear(Integer releaseYear) {
+        this.releaseYear = releaseYear;
     }
 
     public void setGenres(List<Genre> genres) {
@@ -105,5 +105,8 @@ public class MediaEntry {
 
     public UUID getCreatedBy() {
         return createdBy;
+    }
+
+    public void setReleaseYear(int releaseYear) {
     }
 }

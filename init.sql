@@ -40,11 +40,11 @@ CREATE TYPE media_type AS ENUM (
 --  Haupttabelle: media_entries
 -- ==============================================
 CREATE TABLE media_entries (
-                               media_id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+                               id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
                                title VARCHAR(255) NOT NULL,
                                description TEXT,
                                media_type media_type NOT NULL,
-                               release_date TIMESTAMP,
+                               release_year INT,
                                age_restriction INT,
                                created_by UUID NOT NULL,
                                creation_date TIMESTAMP DEFAULT now()
@@ -54,7 +54,7 @@ CREATE TABLE media_entries (
 --  Zwischentabelle für N:M-Beziehung
 -- ==============================================
 CREATE TABLE media_entry_genres (
-                                    media_id UUID REFERENCES media_entries(media_id) ON DELETE CASCADE,
+                                    media_id UUID REFERENCES media_entries(id) ON DELETE CASCADE,
                                     genre genre NOT NULL,
                                     PRIMARY KEY (media_id, genre)
 );
