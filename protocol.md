@@ -1,5 +1,7 @@
 # Development Protocol - MediaRating Project
 
+## Link to Git Repository: https://github.com/elenaDord/MRP.git
+
 ## 1. Project Overview
 
 ### Purpose
