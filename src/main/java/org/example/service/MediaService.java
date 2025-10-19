@@ -2,7 +2,6 @@ package org.example.service;
 import org.example.dataAccess.MediaRepository;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
-import org.example.models.dto.request.MediaRequest;
 import org.example.models.entity.MediaEntry;
 
 import java.sql.SQLException;
@@ -13,19 +12,19 @@ public class MediaService {
 
     private MediaRepository mediaRepository = new MediaRepository();
 
-    public MediaEntry createNewMediaEntry(MediaRequest request, UUID userId) throws SQLException {
+    public MediaEntry createNewMediaEntry(MediaEntry request) throws SQLException {
         validateCreateRequest(request);
 
         // Neues MediaEntry zusammenbauen
         MediaEntry entry = new MediaEntry(
-                UUID.randomUUID(),//Falsch Datenbank erstellt UUID selbst
+                null,
                 request.getTitle(),
                 request.getMediaType(),
                 request.getDescription(),
                 request.getReleaseYear(),
                 request.getAgeRestriction(),
                 request.getGenres(),
-                userId
+                request.getCreatedBy()
         );
 
         // In DB speichern
@@ -37,11 +36,11 @@ public class MediaService {
     }
 
 
-    public MediaEntry updateMediaEntry(MediaRequest request, UUID userId) throws SQLException {
-        if (request == null) throw new InvalidInputException("Request is null");
-        if (request.getMediaId() == null) throw new InvalidInputException("mediaId is required for update");
-
+    public MediaEntry updateMediaEntry(MediaEntry request) throws SQLException {
         UUID mediaId = request.getMediaId();
+
+        if (request == null) throw new InvalidInputException("Request is null");
+        if (mediaId == null) throw new InvalidInputException("mediaId is required for update");
 
         //existierendes Objekt laden
         MediaEntry existing = mediaRepository.findById(mediaId);
@@ -50,12 +49,12 @@ public class MediaService {
         }
 
         // Ownership prüfen
-        if (existing.getCreatedBy() == null || !existing.getCreatedBy().equals(userId)) {
+        if (existing.getCreatedBy() == null || !existing.getCreatedBy().equals(request.getCreatedBy())) {
             throw new UnauthorizedOperationException("You are not allowed to update this media entry");
         }
 
         // nur Felder überschreiben, die im Request nicht null sind
-        // (creationDate und createdBy bleibt fix)
+        // (createdBy bleibt fix)
         if (request.getTitle() != null) existing.setTitle(request.getTitle());
         if (request.getDescription() != null) existing.setDescription(request.getDescription());
         if (request.getMediaType() != null) existing.setMediaType(request.getMediaType());
@@ -86,7 +85,7 @@ public class MediaService {
         return existing;
     }
 
-    private void validateCreateRequest(MediaRequest request) {
+    private void validateCreateRequest(MediaEntry request) {
         if (request == null) throw new InvalidInputException("Request is null");
         if (request.getTitle() == null || request.getTitle().isEmpty())
             throw new InvalidInputException("Title is required");

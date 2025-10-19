@@ -15,7 +15,7 @@ public class MediaEntry {
     private String description;
     private Integer releaseYear;
     private List<Genre> genres = new ArrayList<>();
-    private int ageRestriction;
+    private Integer ageRestriction;
     private UUID createdBy;
     //AverageRating?
 
@@ -33,7 +33,7 @@ public class MediaEntry {
         this.createdBy = createdBy;
     }
 
-    public UUID getMediaID() {
+    public UUID getMediaId() {
         return mediaID;
     }
 
@@ -57,11 +57,11 @@ public class MediaEntry {
         return genres;
     }
 
-    public int getAgeRestriction() {
+    public Integer getAgeRestriction() {
         return ageRestriction;
     }
 
-    public void setMediaID(UUID mediaID) {
+    public void setMediaId(UUID mediaID) {
         this.mediaID = mediaID;
     }
 

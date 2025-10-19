@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
-import org.example.models.dto.request.MediaRequest;
 import org.example.models.entity.MediaEntry;
 import org.example.service.AuthService;
 import org.example.service.MediaService;
@@ -21,7 +20,7 @@ public class MediaController implements HttpHandler {
     private String path;
 
     @Override
-    public void handle(HttpExchange exchange) throws IOException { //TODO: Exception behandeln
+    public void handle(HttpExchange exchange) throws IOException {
         String method = exchange.getRequestMethod();
         path = exchange.getRequestURI().getPath();
 
@@ -65,8 +64,9 @@ public class MediaController implements HttpHandler {
         }
     }
     private void createMedia(HttpExchange exchange) throws IOException, SQLException {
-        MediaRequest request = JsonHelper.parseRequest(exchange, MediaRequest.class); //hier den Konstruktor von MediaEntry, statt DTO?
-        MediaEntry response = mediaService.createNewMediaEntry(request, userId);
+        MediaEntry request = JsonHelper.parseRequest(exchange, MediaEntry.class);
+        request.setCreatedBy(userId);
+        MediaEntry response = mediaService.createNewMediaEntry(request);
         JsonHelper.sendResponse(exchange, 200, response);
     }
 
@@ -76,9 +76,10 @@ public class MediaController implements HttpHandler {
 
     private void updateMedia(HttpExchange exchange) throws IOException, SQLException {
         UUID mediaId = extractMediaId(path);
-        MediaRequest request = JsonHelper.parseRequest(exchange, MediaRequest.class);
+        MediaEntry request = JsonHelper.parseRequest(exchange, MediaEntry.class);
         request.setMediaId(mediaId);
-        MediaEntry response = mediaService.updateMediaEntry(request, userId);
+        request.setCreatedBy(userId);
+        MediaEntry response = mediaService.updateMediaEntry(request);
         JsonHelper.sendResponse(exchange, 200, response);
     }
 

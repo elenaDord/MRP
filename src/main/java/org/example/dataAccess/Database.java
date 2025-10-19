@@ -19,7 +19,7 @@ public class Database {
     }
 
     // Static method to get the singleton instance
-    public static synchronized Database getInstance() { //synchronized stellt sicher, dass sie auch thread-sicher ist
+    public static Database getInstance() {
         if (instance == null) {
             instance = new Database();
         }
@@ -28,7 +28,7 @@ public class Database {
 
     private void connect() {
         try {
-            connection = DriverManager.getConnection(URL, USER, PASSWORD);
+            connection = DriverManager.getConnection(URL, USER, PASSWORD); //DriverManager verwaltet eine Liste von Datenbanktreibern
             System.out.println("Connected to PostgreSQL database!");
         } catch (SQLException e) {
             System.err.println("Connection failed: " + e.getMessage());

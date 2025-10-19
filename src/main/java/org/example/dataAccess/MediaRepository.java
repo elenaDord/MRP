@@ -25,7 +25,7 @@ public class MediaRepository implements DataBaseInstace {
         UUID mediaId = db.insertReturningId(sql,
                 entry.getTitle(),
                 entry.getDescription(),
-                entry.getMediaType() != null ? entry.getMediaType().name() : null,
+                entry.getMediaType() != null ? entry.getMediaType().name() : null, //verhindert eine NullPointerException
                 entry.getReleaseYear(),
                 entry.getAgeRestriction(),
                 entry.getCreatedBy()
@@ -54,7 +54,7 @@ public class MediaRepository implements DataBaseInstace {
             while (rs.next()) {
                 MediaEntry media = mapResultSetToMediaEntry(rs);
                 // Genres laden
-                media.setGenres(loadGenres(media.getMediaID()));
+                media.setGenres(loadGenres(media.getMediaId()));
                 mediaList.add(media);
             }
         }
@@ -74,7 +74,7 @@ public class MediaRepository implements DataBaseInstace {
         try (ResultSet rs = db.query(sql, mediaId)) {
             if (rs.next()) {
                 MediaEntry media = mapResultSetToMediaEntry(rs);
-                media.setGenres(loadGenres(media.getMediaID()));
+                media.setGenres(loadGenres(media.getMediaId()));
                 return media;
             } else {
                 return null;
@@ -98,7 +98,7 @@ public class MediaRepository implements DataBaseInstace {
                 entry.getMediaType() != null ? entry.getMediaType().name() : null,
                 entry.getReleaseYear(),
                 entry.getAgeRestriction(),
-                entry.getMediaID(),
+                entry.getMediaId(),
                 entry.getCreatedBy()
         );
 
@@ -107,7 +107,7 @@ public class MediaRepository implements DataBaseInstace {
 
         // Genres nur ersetzen, wenn genresList != null (Patch-Verhalten)
         if (genresList != null) {
-            replaceGenresForMedia(entry.getMediaID(), genresList);
+            replaceGenresForMedia(entry.getMediaId(), genresList);
         }
     }
 
@@ -129,7 +129,7 @@ public class MediaRepository implements DataBaseInstace {
     private MediaEntry mapResultSetToMediaEntry(ResultSet rs) throws SQLException {
         MediaEntry media = new MediaEntry();;
 
-        media.setMediaID(UUID.fromString(rs.getString("id")));
+        media.setMediaId(UUID.fromString(rs.getString("id")));
         media.setTitle(rs.getString("title"));
         media.setDescription(rs.getString("description"));
 
