@@ -46,8 +46,7 @@ CREATE TABLE media_entries (
                                media_type media_type NOT NULL,
                                release_year INT,
                                age_restriction INT,
-                               created_by UUID NOT NULL,
-                               creation_date TIMESTAMP DEFAULT now()
+                               created_by UUID NOT NULL
 );
 
 -- ==============================================
@@ -84,6 +83,4 @@ CREATE TABLE auth_token (
 -- ================================
 INSERT INTO app_user (username, password_hash)
 VALUES
-    ('testuser1', '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'),
-    ('testuser2', '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0'),
-    ('admin',     '$2a$12$KIXxPfAQKPbPbpPPpPpeZZ0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0Z0');
+    ('testuser123', '$2a$12$6ZTzJxgsJE.PSozGWbO9BeLuL/bECsRGoPxCQOMHYN8Y1sfzkf0bW');

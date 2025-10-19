@@ -13,7 +13,7 @@ public class MediaService {
 
     private MediaRepository mediaRepository = new MediaRepository();
 
-    public UUID createNewMediaEntry(MediaRequest request, UUID userId) throws SQLException {
+    public MediaEntry createNewMediaEntry(MediaRequest request, UUID userId) throws SQLException {
         validateCreateRequest(request);
 
         // Neues MediaEntry zusammenbauen

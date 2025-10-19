@@ -17,7 +17,6 @@ public class MediaEntry {
     private List<Genre> genres = new ArrayList<>();
     private int ageRestriction;
     private UUID createdBy;
-    private LocalDateTime creationDate;
     //AverageRating?
 
     public MediaEntry() {
@@ -32,7 +31,6 @@ public class MediaEntry {
         this.ageRestriction = ageRestriction;
         this.genres = genres;
         this.createdBy = createdBy;
-        this.creationDate = LocalDateTime.now();
     }
 
     public UUID getMediaID() {
@@ -61,10 +59,6 @@ public class MediaEntry {
 
     public int getAgeRestriction() {
         return ageRestriction;
-    }
-
-    public LocalDateTime getCreationDate() {
-        return creationDate;
     }
 
     public void setMediaID(UUID mediaID) {
@@ -99,14 +93,7 @@ public class MediaEntry {
         this.createdBy = createdBy;
     }
 
-    public void setCreationDate(LocalDateTime creationDate) {
-        this.creationDate = creationDate;
-    }
-
     public UUID getCreatedBy() {
         return createdBy;
-    }
-
-    public void setReleaseYear(int releaseYear) {
     }
 }

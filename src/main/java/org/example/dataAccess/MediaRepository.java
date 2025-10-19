@@ -6,7 +6,6 @@ import org.example.models.enums.MediaType;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -15,15 +14,13 @@ public class MediaRepository implements DataBaseInstace {
 
      // Insertiert ein MediaEntry (Haupttabelle) und legt dann die Genres in media_entry_genres an.
      // Gibt die generierte media_id zurück.
-
-    public UUID insert(MediaEntry entry) throws SQLException {
+    public MediaEntry insert(MediaEntry entry) throws SQLException {
         String sql = """
-                INSERT INTO media_entries
-                        (title, description, media_type, release_year, age_restriction, created_by, creation_date)
-                VALUES (?, ?, CAST(? AS media_type), ?, ?, ?, ?)
-                RETURNING id
-                """;
-
+            INSERT INTO media_entries
+                    (title, description, media_type, release_year, age_restriction, created_by)
+            VALUES (?, ?, CAST(? AS media_type), ?, ?, ?)
+            RETURNING id
+            """;
 
         UUID mediaId = db.insertReturningId(sql,
                 entry.getTitle(),
@@ -31,26 +28,24 @@ public class MediaRepository implements DataBaseInstace {
                 entry.getMediaType() != null ? entry.getMediaType().name() : null,
                 entry.getReleaseYear(),
                 entry.getAgeRestriction(),
-                entry.getCreatedBy(),
-                entry.getCreationDate()
+                entry.getCreatedBy()
         );
 
-        // Genres (falls vorhanden) eintragen
         if (entry.getGenres() != null && !entry.getGenres().isEmpty()) {
             replaceGenresForMedia(mediaId, entry.getGenres());
         }
 
-        return mediaId;
+        return findById(mediaId);
     }
+
 
      //Findet alle MediaEntries des Users (inkl. Genres).
     public List<MediaEntry> findAllByUser(UUID userId) throws SQLException {
         String sql = """
             SELECT id, title, description, media_type, release_year,
-                   age_restriction, created_by, creation_date
+                   age_restriction, created_by
             FROM media_entries
             WHERE created_by = ?
-            ORDER BY creation_date DESC
             """;
 
         List<MediaEntry> mediaList = new ArrayList<>();
@@ -71,7 +66,7 @@ public class MediaRepository implements DataBaseInstace {
     public MediaEntry findById(UUID mediaId) throws SQLException {
         String sql = """
             SELECT id, title, description, media_type, release_year,
-                   age_restriction, created_by, creation_date
+                   age_restriction, created_by
             FROM media_entries
             WHERE id = ?
             """;

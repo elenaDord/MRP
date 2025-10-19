@@ -38,20 +38,24 @@ public class MediaController implements HttpHandler {
 
             if (path.endsWith("/create") && method.equals("POST")) {
                 createMedia(exchange);
-            } else if (path.endsWith("/update") && method.equals("PUT")) {
+
+
+            } else if (method.equals("PUT") && path.matches(".*/update/[0-9a-fA-F\\-]{36}$")) {
                 updateMedia(exchange);
+
+
             } else if (path.endsWith("/read") && method.equals("GET")) {
                 readMedia(exchange);
-            } else if (path.endsWith("/delete") && method.equals("DELETE")) {
+
+
+            } else if (method.equals("DELETE") && path.matches(".*/delete/[0-9a-fA-F\\-]{36}$")) {
                 deleteMedia(exchange);
             } else {
                 JsonHelper.sendError(exchange, 404, "Endpoint not found");
             }
         } catch (InvalidInputException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
-        }/*catch (InvalidCredentialsException e) { //TODO: soll von authenticateUser geworfen werden
-            JsonHelper.sendError(exchange, 401, e.getMessage());
-        }*/ catch (IOException e) {
+        }catch (IOException e) {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
         } catch (UnauthorizedOperationException e) {
             JsonHelper.sendError(exchange, 403, e.getMessage());
@@ -62,8 +66,8 @@ public class MediaController implements HttpHandler {
     }
     private void createMedia(HttpExchange exchange) throws IOException, SQLException {
         MediaRequest request = JsonHelper.parseRequest(exchange, MediaRequest.class); //hier den Konstruktor von MediaEntry, statt DTO?
-        UUID mediaId = mediaService.createNewMediaEntry(request, userId);
-        JsonHelper.sendResponse(exchange, 200, "MediaId: " + mediaId.toString());
+        MediaEntry response = mediaService.createNewMediaEntry(request, userId);
+        JsonHelper.sendResponse(exchange, 200, response);
     }
 
     private void readMedia (HttpExchange exchange) throws IOException, SQLException {
@@ -71,7 +75,9 @@ public class MediaController implements HttpHandler {
     }
 
     private void updateMedia(HttpExchange exchange) throws IOException, SQLException {
+        UUID mediaId = extractMediaId(path);
         MediaRequest request = JsonHelper.parseRequest(exchange, MediaRequest.class);
+        request.setMediaId(mediaId);
         MediaEntry response = mediaService.updateMediaEntry(request, userId);
         JsonHelper.sendResponse(exchange, 200, response);
     }
@@ -84,8 +90,8 @@ public class MediaController implements HttpHandler {
 
     private UUID extractMediaId(String path) {
         String[] parts = path.split("/");
-        if (parts.length > 3) {
-            return UUID.fromString(parts[3]);  // <-- hier die Konvertierung
+        if (parts.length >= 1) {
+            return UUID.fromString(parts[parts.length - 1]);
         }
         throw new IllegalArgumentException("Ungültige Media-ID im Pfad: " + path);
     }

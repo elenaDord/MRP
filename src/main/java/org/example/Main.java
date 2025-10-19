@@ -8,21 +8,28 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 
 public class Main {
-    public static void main(String[] args) throws IOException {
-        // Server auf Port 8000 erstellen
-        HttpServer server = HttpServer.create(new InetSocketAddress(8000), 0);
+    public static void main(String[] args) {
 
-        // Handler für verschiedene Pfade registrieren
-        server.createContext("/api/auth", new AuthController());
-        server.createContext("/api/media", new MediaController());
-       //server.createContext("/api/user", new UserHandler());
+        try {
+            // Server auf Port 8000 erstellen
+            HttpServer server = HttpServer.create(new InetSocketAddress(8000), 0);
 
-        // Executor setzen (null = Standard-Executor)
-        server.setExecutor(null);
+            // Handler für verschiedene Pfade
+            server.createContext("/api/auth", new AuthController());
+            server.createContext("/api/media", new MediaController());
+            //server.createContext("/api/user", new UserHandler());
 
-        // Server starten
-        server.start();
-        System.out.println("Server läuft auf http://localhost:8000");
+            // Executor setzen (null = Standard-Executor)
+            server.setExecutor(null);
+
+            // Server starten
+            server.start();
+            System.out.println("Server läuft auf http://localhost:8000");
+        } catch (IOException e) {
+            System.err.println("Failed to start server: " + e.getMessage());
+            e.printStackTrace();
+            System.exit(1);
+        }
     }
 }
 
