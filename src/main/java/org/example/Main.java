@@ -2,7 +2,9 @@ package org.example;
 
 import com.sun.net.httpserver.HttpServer;
 import org.example.controller.AuthController;
+import org.example.controller.FavoritesController;
 import org.example.controller.MediaController;
+import org.example.controller.RatingController;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -17,7 +19,8 @@ public class Main {
             // Handler für verschiedene Pfade
             server.createContext("/api/auth", new AuthController());
             server.createContext("/api/media", new MediaController());
-            //server.createContext("/api/user", new UserHandler());
+            server.createContext("/api/favorite", new FavoritesController());
+            server.createContext("/api/ratings", new RatingController());
 
             // Executor setzen (null = Standard-Executor)
             server.setExecutor(null);

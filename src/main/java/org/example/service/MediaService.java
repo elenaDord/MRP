@@ -13,7 +13,7 @@ public class MediaService {
     private MediaRepository mediaRepository = new MediaRepository();
 
     public MediaEntry createNewMediaEntry(MediaEntry request) throws SQLException {
-        validateCreateRequest(request);
+        validateCreateRequest(request); //Class: MediaValidator
 
         // Neues MediaEntry zusammenbauen
         MediaEntry entry = new MediaEntry(
@@ -49,7 +49,7 @@ public class MediaService {
         }
 
         // Ownership prüfen
-        if (existing.getCreatedBy() == null || !existing.getCreatedBy().equals(request.getCreatedBy())) {
+        if (!isEditableByUser(request.getCreatedBy(), existing)) {
             throw new UnauthorizedOperationException("You are not allowed to update this media entry");
         }
 
@@ -75,7 +75,7 @@ public class MediaService {
         if (existing == null) {
             throw new InvalidInputException("Media entry not found");
         }
-        if (!existing.getCreatedBy().equals(userId)) {
+        if (!isEditableByUser(userId, existing)) {
             throw new UnauthorizedOperationException("Not your media entry");
         }
 
@@ -83,6 +83,10 @@ public class MediaService {
         mediaRepository.deleteById(mediaId);
 
         return existing;
+    }
+
+    private boolean isEditableByUser(UUID userId,  MediaEntry media) {
+        return media.getCreatedBy().equals(userId);
     }
 
     private void validateCreateRequest(MediaEntry request) {

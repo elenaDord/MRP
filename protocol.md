@@ -134,3 +134,7 @@ The application follows a clean separation of concerns with three distinct layer
 - `DELETE /api/media/delete/{mediaId}` - Delete media entry
 
 ---
+Feedback: Zu erst ein Controller der Methoden unterscheidet
+Java web Token
+server.createcontext
+eine abstrakte Klasse Exception(customException), davon erben die einzelnen customExceptions und im Handler wird dann nur die abstrakte KLasse abgefangen(damit auch alle die davon erben

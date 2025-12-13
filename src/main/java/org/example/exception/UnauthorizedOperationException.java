@@ -1,10 +1,6 @@
 package org.example.exception;
 
-public class UnauthorizedOperationException extends RuntimeException {
-    public UnauthorizedOperationException() {
-        super();
-    }
-
+public class UnauthorizedOperationException extends AppException {
     public UnauthorizedOperationException(String message) {
         super(message);
     }

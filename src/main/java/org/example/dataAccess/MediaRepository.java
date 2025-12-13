@@ -103,9 +103,9 @@ public class MediaRepository implements DataBaseInstace {
         );
 
         // Wenn affected == 0 -> entweder nicht existent oder gehört nicht zum user.
-        // Service-Schicht sollte das behandeln (UnauthorizedOperationException)
-
+        // Service-Schicht behandelt das(UnauthorizedOperationException)
         // Genres nur ersetzen, wenn genresList != null (Patch-Verhalten)
+
         if (genresList != null) {
             replaceGenresForMedia(entry.getMediaId(), genresList);
         }
@@ -126,7 +126,7 @@ public class MediaRepository implements DataBaseInstace {
     // =========================
 
     // Mappt aktuelle ResultSet-Zeile zu einem MediaEntry-Objekt (ohne Genres).
-    private MediaEntry mapResultSetToMediaEntry(ResultSet rs) throws SQLException {
+    public MediaEntry mapResultSetToMediaEntry(ResultSet rs) throws SQLException {
         MediaEntry media = new MediaEntry();;
 
         media.setMediaId(UUID.fromString(rs.getString("id")));
@@ -136,7 +136,7 @@ public class MediaRepository implements DataBaseInstace {
         String mediaTypeStr = rs.getString("media_type");
         media.setMediaType(MediaType.valueOf(mediaTypeStr));
 
-        Integer year = (Integer) rs.getObject("release_year");  // erlaubt NULL
+        Integer year = (Integer) rs.getObject("release_year");
         media.setReleaseYear(year);
 
         media.setAgeRestriction(rs.getInt("age_restriction"));
@@ -144,12 +144,11 @@ public class MediaRepository implements DataBaseInstace {
         String createdByStr = rs.getString("created_by");
         media.setCreatedBy(UUID.fromString(createdByStr));
 
-
         return media;
     }
 
     // Lädt die Genres zu einer mediaId aus media_entry_genres.
-    private List<Genre> loadGenres(UUID mediaId) throws SQLException {
+    public List<Genre> loadGenres(UUID mediaId) throws SQLException {
         String sql = "SELECT genre FROM media_entry_genres WHERE media_id = ?";
         List<Object> raw = db.getValues(sql, mediaId);
         List<Genre> genres = new ArrayList<>(raw.size());

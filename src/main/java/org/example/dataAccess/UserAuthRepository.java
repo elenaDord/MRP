@@ -8,7 +8,6 @@ public class UserAuthRepository implements DataBaseInstace {
 
     // Prüft, ob ein Benutzer existiert
     public boolean userExists(String username) throws SQLException {
-        System.out.println("Running query 1");
         return db.exists(
                 "SELECT id FROM app_user WHERE username = ?",
                 username
@@ -17,7 +16,6 @@ public class UserAuthRepository implements DataBaseInstace {
 
     // Holt einen Benutzer mit Passwort-Hash
     public ResultSet findUserByUsername(String username) throws SQLException {
-        System.out.println("Running query 2");
         return db.query(
                 "SELECT id, password_hash FROM app_user WHERE username = ?",
                 username
@@ -26,7 +24,6 @@ public class UserAuthRepository implements DataBaseInstace {
 
     // Speichert das Auth-Token für einen Benutzer
     public void saveAuthToken(UUID token, UUID userId) throws SQLException {
-        System.out.println("Running query 3");
         db.update(
                 "INSERT INTO auth_token (token, user_id, expires_at) " +
                         "VALUES (?, ?, now() + interval '7 days') " +
@@ -40,7 +37,6 @@ public class UserAuthRepository implements DataBaseInstace {
 
     // Speichert einen neuen User bei der Registrierung und gibt die UUID zurück
     public UUID saveUser(String username, String passwordHash) throws SQLException {
-        System.out.println("Running query 4: insert user");
 
         // Insert mit RETURNING id, DB generiert UUID automatisch
         return db.insertReturningId(
@@ -50,7 +46,6 @@ public class UserAuthRepository implements DataBaseInstace {
     }
 
     public UUID validateUser(UUID token) throws SQLException {
-        System.out.println("Running query validateUser()");
 
         ResultSet rs = db.query(
                 "SELECT user_id FROM auth_token WHERE token = ? AND expires_at > NOW()",
@@ -58,7 +53,7 @@ public class UserAuthRepository implements DataBaseInstace {
         );
 
         if (rs.next()) {
-            return rs.getObject("user_id", UUID.class); // ✅ direkt als UUID holen
+            return rs.getObject("user_id", UUID.class); // direkt als UUID holen
         }
         return null;
     }

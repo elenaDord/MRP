@@ -2,6 +2,7 @@ package org.example.controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import org.example.exception.AppException;
 import org.example.exception.InvalidInputException;
 import org.example.exception.InvalidCredentialsException;
 import org.example.models.dto.request.LoginRequest;
@@ -31,10 +32,8 @@ public class AuthController implements HttpHandler {
             } else {
                 JsonHelper.sendError(exchange, 404, "Endpoint not found");
             }
-        } catch (InvalidInputException e) {
+        } catch (AppException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
-        }catch (InvalidCredentialsException e) {
-            JsonHelper.sendError(exchange, 401, e.getMessage());
         } catch (IOException e) {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
         }catch (Exception e) {
@@ -55,3 +54,5 @@ public class AuthController implements HttpHandler {
         JsonHelper.sendResponse(exchange, 200, response);
     }
 }
+
+

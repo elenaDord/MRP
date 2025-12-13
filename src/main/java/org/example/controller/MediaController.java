@@ -2,6 +2,7 @@ package org.example.controller;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import org.example.exception.AppException;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.MediaEntry;
@@ -27,7 +28,6 @@ public class MediaController implements HttpHandler {
         try {
             // Check authentication
             String authHeader = exchange.getRequestHeaders().getFirst("Authorization");
-            System.out.println("HEADER: " + authHeader);
 
             userId = authService.validateToken(authHeader);
             if (userId == null) {
@@ -40,7 +40,7 @@ public class MediaController implements HttpHandler {
 
 
             } else if (method.equals("PUT") && path.matches(".*/update/[0-9a-fA-F\\-]{36}$")) {
-                updateMedia(exchange);
+                updateMedia(exchange); //kein Update im URL notwendig, kein put sondern patch
 
 
             } else if (path.endsWith("/read") && method.equals("GET")) {
@@ -52,16 +52,15 @@ public class MediaController implements HttpHandler {
             } else {
                 JsonHelper.sendError(exchange, 404, "Endpoint not found");
             }
-        } catch (InvalidInputException e) {
+        } catch (AppException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
         }catch (IOException e) {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
-        } catch (UnauthorizedOperationException e) {
-            JsonHelper.sendError(exchange, 403, e.getMessage());
         } catch (Exception e) {
             e.printStackTrace();
             JsonHelper.sendError(exchange, 500, "Internal server error");
-        }
+        } //SQL Exception
+        //Alle Exceptions erben von der abstakten Klasse APP Exception und nur diese wird abgefangen
     }
     private void createMedia(HttpExchange exchange) throws IOException, SQLException {
         MediaEntry request = JsonHelper.parseRequest(exchange, MediaEntry.class);

@@ -32,8 +32,8 @@ public class AuthService {
         }
 
         if (userRepo.userExists(request.getUsername())) {
-            throw new InvalidInputException("User already exists");
-        }
+            throw new InvalidInputException("User already exists"); //braucht man nicht, dafür wird eine sql exception geworfen, wenn username unige ist
+        } //username braucht ein index
 
         String passwordHash = BCrypt.withDefaults().hashToString(12, request.getPassword().toCharArray());
 
@@ -51,7 +51,7 @@ public class AuthService {
 
         ResultSet userData = userRepo.findUserByUsername(request.getUsername());
 
-        //check if user already exists
+        //check if user exists
         if (!userData.next()) {
             throw new InvalidCredentialsException("User does not exist");
         }
