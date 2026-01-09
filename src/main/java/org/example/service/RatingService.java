@@ -1,6 +1,7 @@
 package org.example.service;
 
 import org.example.dataAccess.RatingRepository;
+import org.example.dataAccess.RepositoryInterfaces.RatingRepositoryInterface;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.Rating;
@@ -11,7 +12,16 @@ import java.util.UUID;
 
 public class RatingService {
 
-    private final RatingRepository ratingRepository = new RatingRepository();
+    private RatingRepositoryInterface ratingRepository;
+
+    public RatingService() {
+        this.ratingRepository = new RatingRepository();
+    }
+
+    // Für UnitTests
+    public RatingService(RatingRepositoryInterface ratingRepository) {
+        this.ratingRepository = ratingRepository;
+    }
 
     public Rating createRating(UUID userId, UUID mediaId, int stars, String comment)
             throws SQLException {

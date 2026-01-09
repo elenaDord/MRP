@@ -1,8 +1,8 @@
 package org.example.dataAccess;
 
+import org.example.dataAccess.RepositoryInterfaces.FavoriteRepositoryInterface;
 import org.example.models.entity.Favorite;
 import org.example.models.entity.MediaEntry;
-import org.example.dataAccess.MediaRepository;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -10,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class FavoriteRepository implements DataBaseInstace {
+public class FavoriteRepository implements FavoriteRepositoryInterface {
 
     MediaRepository mediaRepository = new MediaRepository();
 

@@ -1,5 +1,6 @@
 package org.example.dataAccess;
 
+import org.example.dataAccess.RepositoryInterfaces.MediaRepositoryInterface;
 import org.example.models.entity.MediaEntry;
 import org.example.models.enums.Genre;
 import org.example.models.enums.MediaType;
@@ -10,7 +11,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class MediaRepository implements DataBaseInstace {
+public class MediaRepository implements MediaRepositoryInterface {
 
      // Insertiert ein MediaEntry (Haupttabelle) und legt dann die Genres in media_entry_genres an.
      // Gibt die generierte media_id zurück.

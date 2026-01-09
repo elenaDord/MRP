@@ -1,10 +1,7 @@
 package org.example;
 
 import com.sun.net.httpserver.HttpServer;
-import org.example.controller.AuthController;
-import org.example.controller.FavoritesController;
-import org.example.controller.MediaController;
-import org.example.controller.RatingController;
+import org.example.controller.*;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -21,6 +18,7 @@ public class Main {
             server.createContext("/api/media", new MediaController());
             server.createContext("/api/favorite", new FavoritesController());
             server.createContext("/api/ratings", new RatingController());
+            server.createContext("/api/recommendation", new RecommendationController());
 
             // Executor setzen (null = Standard-Executor)
             server.setExecutor(null);

@@ -1,5 +1,6 @@
 package org.example.service;
 
+import org.example.dataAccess.RepositoryInterfaces.FavoriteRepositoryInterface;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.Favorite;
@@ -13,8 +14,16 @@ import java.util.List;
 import java.util.UUID;
 
 public class FavoriteService {
-    MediaRepository mediaRepository = new MediaRepository();
-    FavoriteRepository favoriteRepository = new FavoriteRepository();
+    private FavoriteRepositoryInterface favoriteRepository;
+
+    public FavoriteService() {
+        this.favoriteRepository = new FavoriteRepository();
+    }
+
+    // Für UnitTests
+    public FavoriteService(FavoriteRepositoryInterface favoriteRepository) {
+        this.favoriteRepository = favoriteRepository;
+    }
 
     public MediaEntry addToFavorites(Favorite request) throws SQLException {
 

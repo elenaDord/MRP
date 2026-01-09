@@ -1,10 +1,12 @@
 package org.example.dataAccess;
 
+import org.example.dataAccess.RepositoryInterfaces.UserAuthRepositoryInterface;
+
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.UUID;
 
-public class UserAuthRepository implements DataBaseInstace {
+public class UserAuthRepository implements UserAuthRepositoryInterface {
 
     // Prüft, ob ein Benutzer existiert
     public boolean userExists(String username) throws SQLException {

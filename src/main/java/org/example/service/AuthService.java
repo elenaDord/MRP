@@ -1,6 +1,7 @@
 package org.example.service;
 
 import at.favre.lib.crypto.bcrypt.BCrypt;
+import org.example.dataAccess.RepositoryInterfaces.UserAuthRepositoryInterface;
 import org.example.exception.InvalidCredentialsException;
 import org.example.exception.InvalidInputException;
 import org.example.models.dto.request.LoginRequest;
@@ -16,7 +17,17 @@ import java.util.UUID;
 
 public class AuthService {
 
-    private final UserAuthRepository userRepo = new UserAuthRepository();
+    //private final UserAuthRepository userRepo = new UserAuthRepository();
+    private UserAuthRepositoryInterface userRepo;
+
+    public AuthService() {
+        this.userRepo = new UserAuthRepository();
+    }
+
+    //für UnitTests
+    public AuthService(UserAuthRepositoryInterface userRepo) {
+        this.userRepo = userRepo;
+    }
 
     public RegistrationResponse register(RegistrationRequest request) throws SQLException {
 
@@ -85,6 +96,7 @@ public class AuthService {
         catch (IllegalArgumentException e) {
         return null; }
 
-        return userRepo.validateUser(token); }
+        return userRepo.validateUser(token);
+    }
 
 }

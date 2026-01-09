@@ -40,4 +40,7 @@ public class Favorite {
         this.createdByUserId = createdByUserId;
     }
 
+    public void setCreatedBy(UUID userId) {
+        this.createdByUserId = userId;
+    }
 }

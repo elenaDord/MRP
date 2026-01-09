@@ -1,5 +1,6 @@
 package org.example.dataAccess;
 
+import org.example.dataAccess.RepositoryInterfaces.RatingRepositoryInterface;
 import org.example.models.entity.Rating;
 
 import java.sql.ResultSet;
@@ -9,7 +10,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
-public class RatingRepository implements DataBaseInstace {
+public class RatingRepository implements RatingRepositoryInterface {
 
     public UUID insert(Rating r) throws SQLException {
         String sql = """

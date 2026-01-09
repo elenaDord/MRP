@@ -1,5 +1,6 @@
 package org.example.service;
 import org.example.dataAccess.MediaRepository;
+import org.example.dataAccess.RepositoryInterfaces.MediaRepositoryInterface;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.MediaEntry;
@@ -10,7 +11,16 @@ import java.util.UUID;
 
 public class MediaService {
 
-    private MediaRepository mediaRepository = new MediaRepository();
+    private MediaRepositoryInterface mediaRepository;
+
+    public MediaService() {
+        this.mediaRepository = new MediaRepository();
+    }
+
+    // Für UnitTests
+    public MediaService(MediaRepositoryInterface mediaRepository) {
+        this.mediaRepository = mediaRepository;
+    }
 
     public MediaEntry createNewMediaEntry(MediaEntry request) throws SQLException {
         validateCreateRequest(request); //Class: MediaValidator
