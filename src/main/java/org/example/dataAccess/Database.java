@@ -130,35 +130,6 @@ public class Database {
         }
     }
 
-
-    /*// Transaction support - begins a new transaction by disabling auto-commit
-    // Use this when you need multiple operations to succeed or fail as a unit
-    public void beginTransaction() throws SQLException {
-        getConnection().setAutoCommit(false);
-    }*/
-
-    /*// Commits the current transaction, making all changes permanent
-    // Re-enables auto-commit for future non-transactional operations
-    public void commit() throws SQLException {
-        getConnection().commit();
-        getConnection().setAutoCommit(true);
-    }
-
-    // Rolls back the current transaction, undoing all changes since beginTransaction()
-    // Use this in catch blocks when an error occurs during a transaction
-    public void rollback() throws SQLException {
-        getConnection().rollback();
-        getConnection().setAutoCommit(true);
-    }*/
-
-    /*// Helper method to get UUID from ResultSet by column name
-    // Safely converts string representation back to UUID object, handling nulls
-    public UUID getUUID(ResultSet rs, String columnName) throws SQLException {
-        String uuidString = rs.getString(columnName);
-        return uuidString != null ? UUID.fromString(uuidString) : null;
-    }
-*/
-
     // Closes the database connection cleanly
     // Always call this when your application shuts down to free resources
     public void close() {

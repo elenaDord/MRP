@@ -49,9 +49,9 @@ public class MediaService {
 
 
     public MediaEntry updateMediaEntry(MediaEntry request) throws SQLException {
-        UUID mediaId = request.getMediaId();
-
         if (request == null) throw new InvalidInputException("Request is null");
+
+        UUID mediaId = request.getMediaId();
         if (mediaId == null) throw new InvalidInputException("mediaId is required for update");
 
         //existierendes Objekt laden

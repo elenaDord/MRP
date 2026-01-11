@@ -6,8 +6,6 @@ import org.example.models.entity.LeaderboardEntry;
 import java.sql.SQLException;
 import java.util.List;
 
-import static java.util.Objects.isNull;
-
 public class LeaderboardService {
 
     private final LeaderboardRepository repo = new LeaderboardRepository();

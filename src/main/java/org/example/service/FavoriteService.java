@@ -5,11 +5,9 @@ import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.Favorite;
 import org.example.models.entity.MediaEntry;
-import org.example.dataAccess.MediaRepository;
 import org.example.dataAccess.FavoriteRepository;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -48,7 +46,7 @@ public class FavoriteService {
         UUID mediaId = request.getMediaId();
 
         if (userId == null) {
-            throw new InvalidInputException("userId is required");
+            throw new UnauthorizedOperationException("userId is required");
         }
 
         if (mediaId == null) {

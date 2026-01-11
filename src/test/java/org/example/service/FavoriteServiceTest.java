@@ -30,26 +30,49 @@ class FavoriteServiceTest {
 
     @Test
     void addToFavorites_success() throws SQLException {
-        UUID favoriteId = UUID.randomUUID();
-        UUID mediaId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
 
         Favorite request = new Favorite();
-        request.setMediaId(mediaId);
         request.setCreatedBy(userId);
+        request.setMediaId(mediaId);
 
         MediaEntry media = new MediaEntry();
         media.setMediaId(mediaId);
-        media.setCreatedBy(userId);
 
-        when(favoriteRepository.insert(request)).thenReturn(favoriteId);
-        when(favoriteRepository.findMediaByFavoriteId(favoriteId)).thenReturn(media);
+        when(favoriteRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(false);
+        when(favoriteRepository.findMediaByMediaId(mediaId))
+                .thenReturn(media);
 
         MediaEntry result = favoriteService.addToFavorites(request);
 
         assertEquals(mediaId, result.getMediaId());
         verify(favoriteRepository).insert(request);
-        verify(favoriteRepository).findMediaByFavoriteId(favoriteId);
+        verify(favoriteRepository).findMediaByMediaId(mediaId);
+    }
+
+    @Test
+    void addToFavorites_alreadyExists_doesNotInsertAgain() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
+
+        Favorite request = new Favorite();
+        request.setCreatedBy(userId);
+        request.setMediaId(mediaId);
+
+        MediaEntry media = new MediaEntry();
+        media.setMediaId(mediaId);
+
+        when(favoriteRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(true);
+        when(favoriteRepository.findMediaByMediaId(mediaId))
+                .thenReturn(media);
+
+        MediaEntry result = favoriteService.addToFavorites(request);
+
+        assertEquals(media, result);
+        verify(favoriteRepository, never()).insert(any());
     }
 
     @Test
@@ -74,31 +97,57 @@ class FavoriteServiceTest {
         verifyNoInteractions(favoriteRepository);
     }
 
-    // ---------------- removeFromFavorites ----------------
+    /* ---------------- removeFromFavorites ---------------- */
 
     @Test
     void removeFromFavorites_success() throws SQLException {
-        UUID favoriteId = UUID.randomUUID();
         UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
 
         Favorite request = new Favorite();
-        request.setFavoriteId(favoriteId);
         request.setCreatedBy(userId);
+        request.setMediaId(mediaId);
 
         MediaEntry media = new MediaEntry();
-        media.setCreatedBy(userId);
 
-        when(favoriteRepository.findMediaByFavoriteId(favoriteId)).thenReturn(media);
+        when(favoriteRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(true);
+        when(favoriteRepository.findMediaByMediaId(mediaId))
+                .thenReturn(media);
 
         MediaEntry result = favoriteService.removeFromFavorites(request);
 
         assertEquals(media, result);
-        verify(favoriteRepository).deleteById(favoriteId);
+        verify(favoriteRepository).deleteByUserAndMedia(userId, mediaId);
     }
 
     @Test
-    void removeFromFavorites_missingFavoriteId_throwsException() {
+    void removeFromFavorites_nullRequest_throwsException() {
+        assertThrows(
+                InvalidInputException.class,
+                () -> favoriteService.removeFromFavorites(null)
+        );
+
+        verifyNoInteractions(favoriteRepository);
+    }
+
+    @Test
+    void removeFromFavorites_missingUser_throwsUnauthorized() {
         Favorite request = new Favorite();
+        request.setMediaId(UUID.randomUUID());
+
+        assertThrows(
+                UnauthorizedOperationException.class,
+                () -> favoriteService.removeFromFavorites(request)
+        );
+
+        verifyNoInteractions(favoriteRepository);
+    }
+
+    @Test
+    void removeFromFavorites_missingMediaId_throwsException() {
+        Favorite request = new Favorite();
+        request.setCreatedBy(UUID.randomUUID());
 
         assertThrows(
                 InvalidInputException.class,
@@ -109,42 +158,45 @@ class FavoriteServiceTest {
     }
 
     @Test
-    void removeFromFavorites_mediaNotFound_throwsException() throws SQLException {
-        UUID favoriteId = UUID.randomUUID();
+    void removeFromFavorites_notFavorited_throwsException() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
 
         Favorite request = new Favorite();
-        request.setFavoriteId(favoriteId);
+        request.setCreatedBy(userId);
+        request.setMediaId(mediaId);
 
-        when(favoriteRepository.findMediaByFavoriteId(favoriteId)).thenReturn(null);
+        when(favoriteRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(false);
 
         assertThrows(
                 InvalidInputException.class,
                 () -> favoriteService.removeFromFavorites(request)
         );
 
-        verify(favoriteRepository).findMediaByFavoriteId(favoriteId);
-        verify(favoriteRepository, never()).deleteById(any());
+        verify(favoriteRepository, never()).deleteByUserAndMedia(any(), any());
     }
 
     @Test
-    void removeFromFavorites_notOwner_throwsUnauthorized() throws SQLException {
-        UUID favoriteId = UUID.randomUUID();
+    void removeFromFavorites_mediaNotFound_throwsException() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
 
         Favorite request = new Favorite();
-        request.setFavoriteId(favoriteId);
-        request.setCreatedBy(UUID.randomUUID());
+        request.setCreatedBy(userId);
+        request.setMediaId(mediaId);
 
-        MediaEntry media = new MediaEntry();
-        media.setCreatedBy(UUID.randomUUID());
-
-        when(favoriteRepository.findMediaByFavoriteId(favoriteId)).thenReturn(media);
+        when(favoriteRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(true);
+        when(favoriteRepository.findMediaByMediaId(mediaId))
+                .thenReturn(null);
 
         assertThrows(
-                UnauthorizedOperationException.class,
+                InvalidInputException.class,
                 () -> favoriteService.removeFromFavorites(request)
         );
 
-        verify(favoriteRepository, never()).deleteById(any());
+        verify(favoriteRepository, never()).deleteByUserAndMedia(any(), any());
     }
 
     /* ---------------- readFavorites ---------------- */
@@ -153,30 +205,24 @@ class FavoriteServiceTest {
     void readFavorites_emptyList() throws SQLException {
         UUID userId = UUID.randomUUID();
 
-        when(favoriteRepository.findAllByUser(userId)).thenReturn(List.of());
+        when(favoriteRepository.findFavoritesByUser(userId))
+                .thenReturn(List.of());
 
         List<MediaEntry> result = favoriteService.readFavorites(userId);
 
         assertTrue(result.isEmpty());
-        verify(favoriteRepository).findAllByUser(userId);
+        verify(favoriteRepository).findFavoritesByUser(userId);
     }
 
     @Test
     void readFavorites_multipleEntries() throws SQLException {
         UUID userId = UUID.randomUUID();
-        UUID fav1 = UUID.randomUUID();
-        UUID fav2 = UUID.randomUUID();
 
         MediaEntry media1 = new MediaEntry();
         MediaEntry media2 = new MediaEntry();
 
-        when(favoriteRepository.findAllByUser(userId))
-                .thenReturn(List.of(fav1, fav2));
-
-        when(favoriteRepository.findMediaByFavoriteId(fav1))
-                .thenReturn(media1);
-        when(favoriteRepository.findMediaByFavoriteId(fav2))
-                .thenReturn(media2);
+        when(favoriteRepository.findFavoritesByUser(userId))
+                .thenReturn(List.of(media1, media2));
 
         List<MediaEntry> result = favoriteService.readFavorites(userId);
 

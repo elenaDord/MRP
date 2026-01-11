@@ -3,8 +3,6 @@ package org.example.controller;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.example.exception.AppException;
-import org.example.exception.InvalidInputException;
-import org.example.exception.InvalidCredentialsException;
 import org.example.models.dto.request.LoginRequest;
 import org.example.models.dto.request.RegistrationRequest;
 import org.example.models.dto.response.LoginResponse;

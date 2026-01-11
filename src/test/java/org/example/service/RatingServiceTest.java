@@ -62,6 +62,23 @@ class RatingServiceTest {
         );
     }
 
+    @Test
+    void createRating_alreadyExists_throwsException() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID mediaId = UUID.randomUUID();
+
+        when(ratingRepository.existsByUserAndMedia(userId, mediaId))
+                .thenReturn(true);
+
+        assertThrows(
+                InvalidInputException.class,
+                () -> ratingService.createRating(userId, mediaId, 5, "Nice")
+        );
+
+        verify(ratingRepository, never()).insert(any());
+    }
+
+
     /* ---------------- updateRating ---------------- */
 
     @Test
@@ -111,12 +128,14 @@ class RatingServiceTest {
         Rating rating = new Rating(ratingId, userId, 5, UUID.randomUUID(), "Nice");
 
         when(ratingRepository.findById(ratingId)).thenReturn(rating);
+        when(ratingRepository.isOwner(ratingId, userId)).thenReturn(true);
 
         Rating result = ratingService.deleteRating(userId, ratingId);
 
         assertEquals(rating, result);
         verify(ratingRepository).delete(ratingId);
     }
+
 
     @Test
     void deleteRating_notFound_throwsException() throws SQLException {
@@ -192,4 +211,24 @@ class RatingServiceTest {
 
         assertNotNull(ratingService.getRatingsByUser(userId));
     }
+
+    /*------------------delete ratingComment---------*/
+
+    @Test
+    void deleteRatingComment_notOwner_throwsUnauthorized() throws SQLException {
+        UUID userId = UUID.randomUUID();
+        UUID ratingId = UUID.randomUUID();
+
+        Rating rating = new Rating(ratingId, UUID.randomUUID(), 5, UUID.randomUUID(), "Text");
+
+        when(ratingRepository.findById(ratingId)).thenReturn(rating);
+        when(ratingRepository.isOwner(ratingId, userId)).thenReturn(false);
+
+        assertThrows(
+                UnauthorizedOperationException.class,
+                () -> ratingService.deleteRatingComment(userId, ratingId)
+        );
+    }
+
+
 }

@@ -2,7 +2,6 @@ package org.example.dataAccess.RepositoryInterfaces;
 
 import org.example.models.entity.Favorite;
 import org.example.models.entity.MediaEntry;
-import org.example.models.enums.Genre;
 
 import java.sql.SQLException;
 import java.util.List;

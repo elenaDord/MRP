@@ -1,6 +1,5 @@
 package org.example.dataAccess;
 
-import org.example.dataAccess.RepositoryInterfaces.DataBaseInstace;
 import org.example.dataAccess.RepositoryInterfaces.UserRepositoryInterface;
 import org.example.models.entity.User;
 
