@@ -17,7 +17,7 @@ public class MediaEntry {
     private List<Genre> genres = new ArrayList<>();
     private Integer ageRestriction;
     private UUID createdBy;
-    //AverageRating?
+    private Double avgRating; // nullable wenn keine Ratings
 
     public MediaEntry() {
     }
@@ -95,5 +95,13 @@ public class MediaEntry {
 
     public UUID getCreatedBy() {
         return createdBy;
+    }
+
+    public Double getAvgRating() {
+        return avgRating;
+    }
+
+    public void setAvgRating(Double avgRating) {
+        this.avgRating = avgRating;
     }
 }

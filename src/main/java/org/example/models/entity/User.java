@@ -8,11 +8,11 @@ public class User {
     private String firstName;
     private String lastName;
     private String username;
-    private String passwordHash;
 
-    public User(UUID userID, String passwordHash, String username, String lastName, String firstName) {
+    public User() {}
+
+    public User(UUID userID, String username, String lastName, String firstName) {
         this.userID = userID;
-        this.passwordHash = passwordHash;
         this.username = username;
         this.lastName = lastName;
         this.firstName = firstName;
@@ -42,4 +42,11 @@ public class User {
         this.lastName = lastName;
     }
 
+    public void setUserID(UUID userID) {
+        this.userID = userID;
+    }
+
+    public void setUsername(String username) {
+        this.username = username;
+    }
 }

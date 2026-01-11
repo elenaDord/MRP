@@ -15,6 +15,9 @@ public class Main {
 
             // Handler für verschiedene Pfade
             server.createContext("/api/auth", new AuthController());
+            server.createContext("/api/leaderboard", new LeaderboardController());
+            server.createContext("/api/userprofile", new UserController());
+            server.createContext("/api/userStats", new UserStatsController());
             server.createContext("/api/media", new MediaController());
             server.createContext("/api/favorite", new FavoritesController());
             server.createContext("/api/ratings", new RatingController());

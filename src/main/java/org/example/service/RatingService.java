@@ -28,10 +28,15 @@ public class RatingService {
 
         validateStarValue(stars);
 
+        if (ratingRepository.existsByUserAndMedia(userId, mediaId)) {
+            throw new InvalidInputException("User has already rated this media");
+        }
+
         Rating rating = new Rating(null, userId, stars, mediaId, comment);
         UUID id = ratingRepository.insert(rating);
         return ratingRepository.findById(id);
     }
+
 
     public Rating updateRating(UUID userId, UUID ratingId, int stars, String comment)
             throws SQLException {
@@ -50,15 +55,26 @@ public class RatingService {
             throw new InvalidInputException("Rating not found");
         }
 
-        if (!rating.getCreatedBy().equals(userId)) {
-            throw new UnauthorizedOperationException("You cannot delete this rating");
-        }
+        checkDeletable(ratingId, userId);
 
         ratingRepository.delete(ratingId);
 
         return rating;
     }
 
+    public Rating deleteRatingComment(UUID userId, UUID ratingId)
+            throws SQLException {
+
+        Rating rating = ratingRepository.findById(ratingId);
+        if (rating == null) {
+            throw new InvalidInputException("Rating not found");
+        }
+
+        checkEditable(ratingId, userId);
+
+        ratingRepository.deleteComment(ratingId);
+        return ratingRepository.findById(ratingId);
+    }
 
     public Rating setCommentVisible(UUID userId, UUID ratingId, boolean visible)
             throws SQLException {
@@ -97,4 +113,9 @@ public class RatingService {
         if (stars < 1 || stars > 5)
             throw new InvalidInputException("Star value must be between 1 and 5");
     }
+
+    public int countRatingByUser(UUID userId) throws SQLException {
+        return ratingRepository.countRatingByUser(userId);
+    }
+
 }

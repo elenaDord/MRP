@@ -17,25 +17,40 @@ public class RecommendationRepository implements DataBaseInstace {
             throws SQLException {
 
         String sql = """
-            SELECT me.*
-            FROM media_entries me
-            JOIN media_entry_genres meg ON me.id = meg.media_id
-            WHERE meg.genre IN (
-                SELECT meg2.genre
-                FROM rating r
-                JOIN media_entry_genres meg2 ON r.media_id = meg2.media_id
-                WHERE r.created_by = ?
-                  AND r.star_value >= 4
-            )
-            AND me.id NOT IN (
-                SELECT media_id
-                FROM rating
-                WHERE created_by = ?
-            )
-            GROUP BY me.id
-            ORDER BY COUNT(meg.genre) DESC
-            LIMIT 10
-        """;
+        SELECT
+            me.id,
+            me.title,
+            me.description,
+            me.media_type,
+            me.release_year,
+            me.age_restriction,
+            me.created_by,
+            COUNT(*) AS genre_match_count
+        FROM media_entries me
+        JOIN media_entry_genres meg ON me.id = meg.media_id
+        WHERE meg.genre IN (
+            SELECT meg2.genre
+            FROM rating r
+            JOIN media_entry_genres meg2 ON r.media_id = meg2.media_id
+            WHERE r.created_by = ?
+              AND r.star_value >= 4
+        )
+        AND me.id NOT IN (
+            SELECT media_id
+            FROM rating
+            WHERE created_by = ?
+        )
+        GROUP BY
+            me.id,
+            me.title,
+            me.description,
+            me.media_type,
+            me.release_year,
+            me.age_restriction,
+            me.created_by
+        ORDER BY genre_match_count DESC
+        LIMIT 10
+    """;
 
         List<MediaEntry> result = new ArrayList<>();
 
@@ -51,4 +66,6 @@ public class RecommendationRepository implements DataBaseInstace {
 
         return result;
     }
+
+
 }

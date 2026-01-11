@@ -41,50 +41,57 @@ public class MediaRepository implements MediaRepositoryInterface {
 
 
      //Findet alle MediaEntries des Users (inkl. Genres).
-    public List<MediaEntry> findAllByUser(UUID userId) throws SQLException {
-        String sql = """
-            SELECT id, title, description, media_type, release_year,
-                   age_restriction, created_by
-            FROM media_entries
-            WHERE created_by = ?
-            """;
+     public List<MediaEntry> findAllByUser(UUID userId) throws SQLException {
+         String sql = """
+        SELECT m.id, m.title, m.description, m.media_type, m.release_year,
+               m.age_restriction, m.created_by,
+               AVG(r.star_value) AS avg_rating
+        FROM media_entries m
+        LEFT JOIN rating r ON r.media_id = m.id
+        WHERE m.created_by = ?
+        GROUP BY m.id
+        ORDER BY m.id
+        """;
 
-        List<MediaEntry> mediaList = new ArrayList<>();
+         List<MediaEntry> mediaList = new ArrayList<>();
 
-        try (ResultSet rs = db.query(sql, userId)) {
-            while (rs.next()) {
-                MediaEntry media = mapResultSetToMediaEntry(rs);
-                // Genres laden
-                media.setGenres(loadGenres(media.getMediaId()));
-                mediaList.add(media);
-            }
-        }
+         try (ResultSet rs = db.query(sql, userId)) {
+             while (rs.next()) {
+                 MediaEntry media = mapResultSetToMediaEntry(rs);
+                 media.setGenres(loadGenres(media.getMediaId()));
+                 mediaList.add(media);
+             }
+         }
 
-        return mediaList;
-    }
-
-     // Findet eine MediaEntry anhand der mediaId; gibt null wenn nicht gefunden.
-    public MediaEntry findById(UUID mediaId) throws SQLException {
-        String sql = """
-            SELECT id, title, description, media_type, release_year,
-                   age_restriction, created_by
-            FROM media_entries
-            WHERE id = ?
-            """;
-
-        try (ResultSet rs = db.query(sql, mediaId)) {
-            if (rs.next()) {
-                MediaEntry media = mapResultSetToMediaEntry(rs);
-                media.setGenres(loadGenres(media.getMediaId()));
-                return media;
-            } else {
-                return null;
-            }
-        }
-    }
+         return mediaList;
+     }
 
 
-     //Update (Patch-Style): aktualisiert die Haupttabelle und -falls genresList != null- die Genres.
+    // Findet eine MediaEntry anhand der mediaId; gibt null wenn nicht gefunden.
+     public MediaEntry findById(UUID mediaId) throws SQLException {
+         String sql = """
+        SELECT m.id, m.title, m.description, m.media_type, m.release_year,
+               m.age_restriction, m.created_by,
+               AVG(r.star_value) AS avg_rating
+        FROM media_entries m
+        LEFT JOIN rating r ON r.media_id = m.id
+        WHERE m.id = ?
+        GROUP BY m.id
+        """;
+
+         try (ResultSet rs = db.query(sql, mediaId)) {
+             if (rs.next()) {
+                 MediaEntry media = mapResultSetToMediaEntry(rs);
+                 media.setGenres(loadGenres(media.getMediaId()));
+                 return media;
+             }
+             return null;
+         }
+     }
+
+
+
+    //Update (Patch-Style): aktualisiert die Haupttabelle und -falls genresList != null- die Genres.
     public void updateEntry(MediaEntry entry, List<Genre> genresList) throws SQLException {
         String sql = """
             UPDATE media_entries
@@ -128,22 +135,20 @@ public class MediaRepository implements MediaRepositoryInterface {
 
     // Mappt aktuelle ResultSet-Zeile zu einem MediaEntry-Objekt (ohne Genres).
     public MediaEntry mapResultSetToMediaEntry(ResultSet rs) throws SQLException {
-        MediaEntry media = new MediaEntry();;
+        MediaEntry media = new MediaEntry();
 
         media.setMediaId(UUID.fromString(rs.getString("id")));
         media.setTitle(rs.getString("title"));
         media.setDescription(rs.getString("description"));
-
-        String mediaTypeStr = rs.getString("media_type");
-        media.setMediaType(MediaType.valueOf(mediaTypeStr));
-
-        Integer year = (Integer) rs.getObject("release_year");
-        media.setReleaseYear(year);
-
+        media.setMediaType(MediaType.valueOf(rs.getString("media_type")));
+        media.setReleaseYear((Integer) rs.getObject("release_year"));
         media.setAgeRestriction(rs.getInt("age_restriction"));
-
-        String createdByStr = rs.getString("created_by");
-        media.setCreatedBy(UUID.fromString(createdByStr));
+        media.setCreatedBy(UUID.fromString(rs.getString("created_by")));
+        // AVG RATING
+        double avg = rs.getDouble("avg_rating");
+        if (!rs.wasNull()) {
+            media.setAvgRating(avg);
+        }
 
         return media;
     }
@@ -161,9 +166,99 @@ public class MediaRepository implements MediaRepositoryInterface {
         return genres;
     }
 
+    public List<MediaEntry> search(
+            String title,
+            Genre genre,
+            MediaType mediaType,
+            Integer minYear,
+            Integer maxAge,
+            Double minRating,
+            String sortBy
+    ) throws SQLException {
+
+        StringBuilder sql = new StringBuilder("""
+        SELECT m.id, m.title, m.description, m.media_type, m.release_year,
+               m.age_restriction, m.created_by,
+               AVG(r.star_value) AS avg_rating
+        FROM media_entries m
+        LEFT JOIN rating r ON r.media_id = m.id
+        """);
+
+        List<Object> params = new ArrayList<>();
+        List<String> where = new ArrayList<>();
+
+        // title (partial)
+        if (title != null && !title.isBlank()) {
+            where.add("LOWER(m.title) LIKE ?");
+            params.add("%" + title.toLowerCase() + "%");
+        }
+
+        // genre
+        if (genre != null) {
+            sql.append(" JOIN media_entry_genres g ON g.media_id = m.id ");
+            where.add("g.genre = CAST(? AS genre)");
+            params.add(genre.name());
+        }
+
+        // media type
+        if (mediaType != null) {
+            where.add("m.media_type = CAST(? AS media_type)");
+            params.add(mediaType.name());
+        }
+
+        // release year
+        if (minYear != null) {
+            where.add("m.release_year >= ?");
+            params.add(minYear);
+        }
+
+        // age restriction
+        if (maxAge != null) {
+            where.add("m.age_restriction <= ?");
+            params.add(maxAge);
+        }
+
+        sql.append(" WHERE 1=1 ");
+        if (!where.isEmpty()) {
+            sql.append(" AND ").append(String.join(" AND ", where));
+        }
+
+        sql.append(" GROUP BY m.id ");
+
+        // rating filter
+        if (minRating != null) {
+            sql.append(" HAVING AVG(r.star_value) >= ?");
+            params.add(minRating);
+        }
+
+        // sorting
+        sql.append(" ORDER BY ");
+        if (sortBy == null) {
+            sql.append("m.title ASC"); // Default-Sort
+        } else {
+            switch (sortBy) {
+                case "title" -> sql.append("m.title ASC");
+                case "year"  -> sql.append("m.release_year DESC");
+                case "score" -> sql.append("avg_rating DESC NULLS LAST");
+                default      -> sql.append("m.title ASC");
+            }
+        }
+
+        List<MediaEntry> result = new ArrayList<>();
+
+        try (ResultSet rs = db.query(sql.toString(), params.toArray())) {
+            while (rs.next()) {
+                MediaEntry m = mapResultSetToMediaEntry(rs);
+                m.setGenres(loadGenres(m.getMediaId()));
+                result.add(m);
+            }
+        }
+
+        return result;
+    }
+
     // Ersetzt die Genres für ein Media: löscht alte Einträge und fügt neue ein.
     // Wenn genresList leer ist, werden danach keine Genres existieren
-
     private void replaceGenresForMedia(UUID mediaId, List<Genre> genresList) throws SQLException {
         String deleteSql = "DELETE FROM media_entry_genres WHERE media_id = ?";
         db.update(deleteSql, mediaId);

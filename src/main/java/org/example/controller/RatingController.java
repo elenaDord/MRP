@@ -7,6 +7,7 @@ import org.example.models.entity.Rating;
 import org.example.service.AuthService;
 import org.example.service.RatingService;
 import org.example.utils.JsonHelper;
+import org.postgresql.util.PSQLException;
 
 import java.io.IOException;
 import java.sql.SQLException;
@@ -59,15 +60,19 @@ public class RatingController implements HttpHandler {
                 JsonHelper.sendResponse(exchange, 200,
                         ratingService.unlikeRating(userId, extractId(path)));
 
+                // DELETE /ratings/{ratingId}/comment
+            } else if (method.equals("DELETE") && path.endsWith("/comment")) {
+                    deleteRatingComment(exchange, userId, extractId(path));
+
                 // GET /ratings/media/{mediaId}
             } else if (method.equals("GET") && path.contains("/media/")) {
                 JsonHelper.sendResponse(exchange, 200,
                         ratingService.getRatingsByMedia(extractId(path)));
 
-                // GET /ratings/user/{userId}
-            } else if (method.equals("GET") && path.contains("/user/")) {
+                // GET /ratings/user
+            } else if (method.equals("GET") && path.contains("/user")) {
                 JsonHelper.sendResponse(exchange, 200,
-                        ratingService.getRatingsByUser(extractId(path)));
+                        ratingService.getRatingsByUser(userId));
 
             } else {
                 JsonHelper.sendError(exchange, 404, "Endpoint not found");
@@ -75,6 +80,10 @@ public class RatingController implements HttpHandler {
 
         } catch (AppException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
+        } catch (PSQLException e) {
+            if (e.getMessage().contains("ux_rating_user_media")) {
+                JsonHelper.sendError(exchange, 400, "You have already rated this media!");
+            }
         } catch (SQLException e) {
             e.printStackTrace();
             JsonHelper.sendError(exchange, 500, "Internal Server Error");
@@ -107,6 +116,12 @@ public class RatingController implements HttpHandler {
         JsonHelper.sendResponse(ex, 200, deleted);
     }
 
+    private void deleteRatingComment(HttpExchange ex, UUID userId, UUID ratingId)
+            throws SQLException, IOException {
+
+        Rating updated = ratingService.deleteRatingComment(userId, ratingId);
+        JsonHelper.sendResponse(ex, 200, updated);
+    }
 
     private void setCommentVisible(HttpExchange ex, UUID userId, UUID ratingId)
             throws SQLException, IOException {

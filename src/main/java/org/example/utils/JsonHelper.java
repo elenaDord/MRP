@@ -1,10 +1,12 @@
 package org.example.utils;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.sun.net.httpserver.HttpExchange;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import com.fasterxml.jackson.databind.SerializationFeature;
+import org.example.exception.InvalidInputException;
 
 /*
 HttpExchange kann:
@@ -88,7 +90,7 @@ public class JsonHelper {
         return mapper.readValue(json, clazz);
     }*/
 
-    /*// Parse query parameters from URL
+    //Parse query parameters from URL
     public static Map<String, String> parseQueryParams(String query) {
         Map<String, String> params = new HashMap<>();
         if (query != null && !query.isEmpty()) {
@@ -111,7 +113,37 @@ public class JsonHelper {
             path = path.substring(1);
         }
         return path.split("/");
-}*/
+    }
+
+    public static String getQueryParam(String query, String key) {
+        Map<String, String> params = parseQueryParams(query);
+        return params.get(key);
+    }
+
+    public static Integer getQueryParamAsInt(String query, String key) {
+        String value = getQueryParam(query, key);
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Integer.parseInt(value);
+        } catch (NumberFormatException e) {
+            throw new IllegalArgumentException("Invalid integer for query param: " + key);
+        }
+    }
+
+    public static <E extends Enum<E>> E getQueryParamAsEnum(
+            String query, String key, Class<E> enumClass
+    ) {
+        String value = getQueryParam(query, key);
+        if (value == null) return null;
+        try {
+            return Enum.valueOf(enumClass, value.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new InvalidInputException("Invalid value for " + key + ": " + value);
+        }
+    }
+
 }
 
 /*Ein HttpExchange-Objekt repräsentiert eine einzelne HTTP-Anfrage und -Antwort, also genau eine Client-Server-Kommunikation.*/

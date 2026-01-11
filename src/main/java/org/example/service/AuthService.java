@@ -37,21 +37,34 @@ public class AuthService {
             throw new InvalidInputException("Username and password are required");
         }
 
-        if(request.getUsername().length() <= 5 || request.getUsername().length() >= 50||
-                request.getPassword().length() <= 6) {
-            throw new InvalidInputException("Username must be 3-50 characters, password at least 6 characters");
+        if (request.getUsername().length() < 3 || request.getUsername().length() > 50 ||
+                request.getPassword().length() < 6) {
+            throw new InvalidInputException("Username must be 3–50 characters, password at least 6 characters");
         }
 
         if (userRepo.userExists(request.getUsername())) {
-            throw new InvalidInputException("User already exists"); //braucht man nicht, dafür wird eine sql exception geworfen, wenn username unige ist
-        } //username braucht ein index
+            throw new InvalidInputException("User already exists");
+        }
 
-        String passwordHash = BCrypt.withDefaults().hashToString(12, request.getPassword().toCharArray());
+        String passwordHash = BCrypt.withDefaults()
+                .hashToString(12, request.getPassword().toCharArray());
 
-        UUID userId = userRepo.saveUser(request.getUsername(), passwordHash);
+        UUID userId = userRepo.saveUser(
+                request.getUsername(),
+                passwordHash,
+                request.getFirstName(),   // ← optional
+                request.getLastName()     // ← optional
+        );
 
-        return new RegistrationResponse(userId, request.getUsername(), "User registered successfully");
+        return new RegistrationResponse(
+                userId,
+                request.getUsername(),
+                request.getFirstName(),
+                request.getLastName(),
+                "User registered successfully"
+        );
     }
+
 
     public LoginResponse login(LoginRequest request) throws SQLException {
         // Input validation

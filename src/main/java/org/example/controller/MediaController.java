@@ -3,9 +3,9 @@ package org.example.controller;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import org.example.exception.AppException;
-import org.example.exception.InvalidInputException;
-import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.MediaEntry;
+import org.example.models.enums.Genre;
+import org.example.models.enums.MediaType;
 import org.example.service.AuthService;
 import org.example.service.MediaService;
 import org.example.utils.JsonHelper;
@@ -35,32 +35,34 @@ public class MediaController implements HttpHandler {
                 return;
             }
 
-            if (path.endsWith("/create") && method.equals("POST")) {
+            if (method.equals("POST")) {
                 createMedia(exchange);
 
 
-            } else if (method.equals("PUT") && path.matches(".*/update/[0-9a-fA-F\\-]{36}$")) {
-                updateMedia(exchange); //kein Update im URL notwendig, kein put sondern patch
+            } else if (method.equals("PATCH") && path.matches(".*/[0-9a-fA-F\\-]{36}$")) {
+                updateMedia(exchange);
 
+            }else if (method.equals("GET") && path.endsWith("/search")) {
+                    searchMedia(exchange);
 
             } else if (path.endsWith("/read") && method.equals("GET")) {
                 readMedia(exchange);
 
-
-            } else if (method.equals("DELETE") && path.matches(".*/delete/[0-9a-fA-F\\-]{36}$")) {
+            } else if (method.equals("DELETE") && path.matches(".*/[0-9a-fA-F\\-]{36}$")) {
                 deleteMedia(exchange);
             } else {
                 JsonHelper.sendError(exchange, 404, "Endpoint not found");
             }
         } catch (AppException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
-        }catch (IOException e) {
+        } catch (SQLException e){
+            JsonHelper.sendError(exchange, 500, e.getMessage());
+        } catch (IOException e) {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
         } catch (Exception e) {
             e.printStackTrace();
             JsonHelper.sendError(exchange, 500, "Internal server error");
-        } //SQL Exception
-        //Alle Exceptions erben von der abstakten Klasse APP Exception und nur diese wird abgefangen
+        }
     }
     private void createMedia(HttpExchange exchange) throws IOException, SQLException {
         MediaEntry request = JsonHelper.parseRequest(exchange, MediaEntry.class);
@@ -86,6 +88,43 @@ public class MediaController implements HttpHandler {
         UUID mediaId = extractMediaId(path);
         MediaEntry response = mediaService.deleteMediaEntry(mediaId, userId);
         JsonHelper.sendResponse(exchange, 200, response);
+    }
+
+    private void searchMedia(HttpExchange exchange) throws IOException, SQLException {
+
+        String query = exchange.getRequestURI().getQuery();
+
+        // einfache Strings
+        String title = JsonHelper.getQueryParam(query, "title");
+        String sortBy = JsonHelper.getQueryParam(query, "sort");
+
+        // Enums
+        Genre genre = JsonHelper.getQueryParamAsEnum(query, "genre", Genre.class);
+        MediaType mediaType = JsonHelper.getQueryParamAsEnum(query, "type", MediaType.class);
+
+        // numerische Filter
+        Integer minYear = JsonHelper.getQueryParamAsInt(query, "minYear");
+        Integer maxAge  = JsonHelper.getQueryParamAsInt(query, "maxAge");
+
+        Double minRating = null;
+        Integer ratingInt = JsonHelper.getQueryParamAsInt(query, "minRating");
+        if (ratingInt != null) {
+            minRating = ratingInt.doubleValue();
+        }
+
+        JsonHelper.sendResponse(
+                exchange,
+                200,
+                mediaService.searchMedia(
+                        title,
+                        genre,
+                        mediaType,
+                        minYear,
+                        maxAge,
+                        minRating,
+                        sortBy
+                )
+        );
     }
 
     private UUID extractMediaId(String path) {

@@ -38,12 +38,20 @@ public class UserAuthRepository implements UserAuthRepositoryInterface {
 
 
     // Speichert einen neuen User bei der Registrierung und gibt die UUID zurück
-    public UUID saveUser(String username, String passwordHash) throws SQLException {
+    public UUID saveUser(String username,
+                         String passwordHash,
+                         String firstName,
+                         String lastName) throws SQLException {
 
-        // Insert mit RETURNING id, DB generiert UUID automatisch
         return db.insertReturningId(
-                "INSERT INTO app_user (username, password_hash) VALUES (?, ?)",
-                username, passwordHash
+                """
+                INSERT INTO app_user (username, password_hash, first_name, last_name)
+                VALUES (?, ?, ?, ?)
+                """,
+                username,
+                passwordHash,
+                firstName,   // kann null sein → OK
+                lastName    // kann null sein → OK
         );
     }
 

@@ -4,6 +4,8 @@ import org.example.dataAccess.RepositoryInterfaces.MediaRepositoryInterface;
 import org.example.exception.InvalidInputException;
 import org.example.exception.UnauthorizedOperationException;
 import org.example.models.entity.MediaEntry;
+import org.example.models.enums.Genre;
+import org.example.models.enums.MediaType;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -94,6 +96,26 @@ public class MediaService {
 
         return existing;
     }
+
+    public List<MediaEntry> searchMedia(
+            String title,
+            Genre genre,
+            MediaType mediaType,
+            Integer minYear,
+            Integer maxAge,
+            Double minRating,
+            String sortBy
+    ) throws SQLException {
+
+        if (minRating != null && (minRating < 1 || minRating > 5)) {
+            throw new InvalidInputException("Rating must be between 1 and 5");
+        }
+
+        return mediaRepository.search(
+                title, genre, mediaType, minYear, maxAge, minRating, sortBy
+        );
+    }
+
 
     private boolean isEditableByUser(UUID userId,  MediaEntry media) {
         return media.getCreatedBy().equals(userId);

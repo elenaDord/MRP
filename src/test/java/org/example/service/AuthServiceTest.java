@@ -31,24 +31,39 @@ class AuthServiceTest {
     /* ---------------- register ---------------- */
 
     @Test
-    void register_success() throws SQLException {
-        RegistrationRequest request =
-                new RegistrationRequest("validUser", "securePassword");
+    void register_success_with_names() throws SQLException {
+
+        RegistrationRequest request = new RegistrationRequest();
+        request.setUsername("validUser");
+        request.setPassword("securePassword");
+        request.setFirstName("Max");
+        request.setLastName("Mustermann");
 
         UUID userId = UUID.randomUUID();
 
         when(userRepo.userExists("validUser")).thenReturn(false);
-        when(userRepo.saveUser(eq("validUser"), anyString())).thenReturn(userId);
+
+        when(userRepo.saveUser(
+                eq("validUser"),
+                anyString(),
+                eq("Max"),
+                eq("Mustermann")
+        )).thenReturn(userId);
 
         RegistrationResponse response = authService.register(request);
 
         assertEquals(userId, response.getId());
         assertEquals("validUser", response.getUsername());
+        assertEquals("Max", response.getFirstName());
+        assertEquals("Mustermann", response.getLastName());
     }
+
 
     @Test
     void register_missingUsernameOrPassword_throwsException() {
-        RegistrationRequest request = new RegistrationRequest(null, "");
+        RegistrationRequest request = new RegistrationRequest();
+        request.setUsername(null);
+        request.setPassword("");
 
         assertThrows(
                 InvalidInputException.class,
@@ -60,8 +75,9 @@ class AuthServiceTest {
 
     @Test
     void register_invalidLength_throwsException() {
-        RegistrationRequest request =
-                new RegistrationRequest("usr", "123");
+        RegistrationRequest request = new RegistrationRequest();
+        request.setUsername("usr");
+        request.setPassword("123");
 
         assertThrows(
                 InvalidInputException.class,
@@ -71,8 +87,9 @@ class AuthServiceTest {
 
     @Test
     void register_userAlreadyExists_throwsException() throws SQLException {
-        RegistrationRequest request =
-                new RegistrationRequest("existingUser", "password123");
+        RegistrationRequest request = new RegistrationRequest();
+        request.setUsername("existingUser");
+        request.setPassword("password123");
 
         when(userRepo.userExists("existingUser")).thenReturn(true);
 

@@ -51,7 +51,7 @@ public class FavoritesController implements HttpHandler {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
         } catch (SQLException e){
             e.printStackTrace();
-            JsonHelper.sendError(exchange, 500, "Internal Server Error"); //Error message anpassen
+            JsonHelper.sendError(exchange, 500, "Internal Server Error");
         }catch (Exception e) {
             e.printStackTrace();
             JsonHelper.sendError(exchange, 500, "Internal server error");
@@ -74,7 +74,7 @@ public class FavoritesController implements HttpHandler {
     private void deleteFavorite (HttpExchange exchange) throws IOException, SQLException {
         Favorite request = new Favorite();
         request.setCreatedByUserId(userId);
-        request.setFavoriteId(extractMediaId(path));
+        request.setMediaId(extractMediaId(path));
         MediaEntry response = favoriteService.removeFromFavorites(request);
         JsonHelper.sendResponse(exchange, 200, response);
     }

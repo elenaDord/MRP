@@ -34,6 +34,8 @@ public class AuthController implements HttpHandler {
             }
         } catch (AppException e) {
             JsonHelper.sendError(exchange, 400, e.getMessage());
+        } catch (SQLException e){
+            JsonHelper.sendError(exchange, 500, e.getMessage());
         } catch (IOException e) {
             JsonHelper.sendError(exchange, 400, "Invalid JSON format in request body");
         }catch (Exception e) {

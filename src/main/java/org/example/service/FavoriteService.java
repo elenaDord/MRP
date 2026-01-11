@@ -26,51 +26,66 @@ public class FavoriteService {
     }
 
     public MediaEntry addToFavorites(Favorite request) throws SQLException {
-
         validateRequest(request);
 
-        UUID favoriteId = favoriteRepository.insert(request);
-
-        return favoriteRepository.findMediaByFavoriteId(favoriteId);
-    }
-
-    public MediaEntry removeFromFavorites(Favorite request) throws SQLException {
-        if (request == null) throw new InvalidInputException("Request is null");
-
-        UUID favoriteId = request.getFavoriteId(); // <-- stelle sicher, dass Favorite dieses Feld hat
-        if (favoriteId == null) throw new InvalidInputException("favoriteId is required for deletion");
-
-        // hole das Media über das Favorite
-        MediaEntry mediaEntry = favoriteRepository.findMediaByFavoriteId(favoriteId);
-        if (mediaEntry == null) throw new InvalidInputException("Media entry not found for given favoriteId");
-
-        // Prüfe Besitz
-        if (!mediaEntry.getCreatedBy().equals(request.getCreatedBy())) {
-            throw new UnauthorizedOperationException("Media Entry was not favored by this user");
+        if (!favoriteRepository.existsByUserAndMedia(
+                request.getCreatedBy(),
+                request.getMediaId()
+        )) {
+            favoriteRepository.insert(request);
         }
 
-        favoriteRepository.deleteById(favoriteId);
+        return favoriteRepository.findMediaByMediaId(request.getMediaId());
+    }
+
+
+    public MediaEntry removeFromFavorites(Favorite request) throws SQLException {
+        if (request == null) {
+            throw new InvalidInputException("Request is null");
+        }
+
+        UUID userId = request.getCreatedBy();
+        UUID mediaId = request.getMediaId();
+
+        if (userId == null) {
+            throw new InvalidInputException("userId is required");
+        }
+
+        if (mediaId == null) {
+            throw new InvalidInputException("mediaId is required for deletion");
+        }
+
+        // Prüfen, ob dieses Favorite überhaupt existiert
+        boolean exists = favoriteRepository.existsByUserAndMedia(userId, mediaId);
+        if (!exists) {
+            throw new InvalidInputException("Media is not favorited by this user");
+        }
+
+        // Media holen (für Response)
+        MediaEntry mediaEntry = favoriteRepository.findMediaByMediaId(mediaId);
+        if (mediaEntry == null) {
+            throw new InvalidInputException("Media entry not found");
+        }
+
+        // Favorite löschen
+        favoriteRepository.deleteByUserAndMedia(userId, mediaId);
 
         return mediaEntry;
     }
 
 
-    public List<MediaEntry> readFavorites(UUID favoredBy) throws SQLException {
-
-        List<UUID> favoriteIds = favoriteRepository.findAllByUser(favoredBy);
-        List<MediaEntry> mediaEntries = new ArrayList<>();
-
-        for (UUID favoriteId : favoriteIds) {
-            mediaEntries.add(favoriteRepository.findMediaByFavoriteId(favoriteId));
-        }
-
-        return mediaEntries;
+    public List<MediaEntry> readFavorites(UUID userId) throws SQLException {
+        return favoriteRepository.findFavoritesByUser(userId);
     }
+
 
     private void validateRequest(Favorite request) throws InvalidInputException {
         if (request == null) throw new InvalidInputException("Request is null");
         if (request.getMediaId() == null) throw new InvalidInputException("mediaId is required for update");
     }
 
+    public int countFavoriteByUser(UUID userId) throws SQLException {
+        return favoriteRepository.countFavoriteByUser(userId);
+    }
 }
 
